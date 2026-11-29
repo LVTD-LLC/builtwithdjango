@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Link the Healthchecks listing to its official source repository and include it in open-source project discovery.
+
 ## 2026-11-27
 
 - Publish a tested Django ORM guide to fixing inflated sums across related tables.
