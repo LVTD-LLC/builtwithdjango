@@ -243,6 +243,7 @@ class ProjectOwnershipTests(TestCase):
     def test_curated_reading_links_match_the_project_repository(self):
         for slug, repository, anchor in [
             ("pinry", "https://github.com/pinry/pinry", "read-pinry-permissions"),
+            ("doccure-open-source-healthcare-appointment-system", "https://github.com/manjurulhoque/doccure", "read-doccure-booking"),
             ("baby-buddy", "https://github.com/babybuddy/babybuddy", "read-baby-buddy-notes"),
         ]:
             with self.subTest(slug=slug):
