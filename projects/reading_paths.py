@@ -2,9 +2,14 @@
 
 from datetime import date
 
-READING_PATHS_MODIFIED = date(2026, 11, 17)
+READING_PATHS_MODIFIED = date(2026, 12, 3)
 
 READING_PATHS = {
+    "doccure-open-source-healthcare-appointment-system": {
+        "repository": "https://github.com/manjurulhoque/doccure",
+        "anchor": "read-doccure-booking",
+        "description": "Trace an appointment request from its Django route to the booking model and browser test.",
+    },
     "pinry": {
         "repository": "https://github.com/pinry/pinry",
         "anchor": "read-pinry-permissions",

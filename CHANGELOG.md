@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03
+
+- Add a source-pinned Doccure booking walkthrough and link it from the project listing.
+
 ## 2026-11-29
 
 - Link the Healthchecks listing to its official source repository and include it in open-source project discovery.
