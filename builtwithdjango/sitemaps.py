@@ -10,7 +10,7 @@ from jobs.models import Job
 from makers.models import Maker
 from podcast.models import Episode
 from projects.models import Project
-from projects.reading_paths import READING_PATHS_MODIFIED, reading_path_for
+from projects.reading_paths import reading_path_for
 
 
 class StaticViewSitemap(sitemaps.Sitemap):
@@ -25,7 +25,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "home": date(2026, 11, 5),
             "blog": date(2026, 10, 19),
             "generate_django_secret_page": date(2026, 10, 9),
-            "projects": date(2026, 11, 17),
+            "projects": date(2026, 12, 3),
             "format_html_view": date(2026, 11, 6),
         }.get(item)
 
@@ -89,8 +89,8 @@ class BlogSitemap(sitemaps.Sitemap):
 class ProjectSitemap(GenericSitemap):
     def lastmod(self, obj):
         modified = super().lastmod(obj)
-        if reading_path_for(obj):
-            return max(modified, datetime.combine(READING_PATHS_MODIFIED, time.min, tzinfo=modified.tzinfo))
+        if path := reading_path_for(obj):
+            return max(modified, datetime.combine(path["modified"], time.min, tzinfo=modified.tzinfo))
         return modified
 
 
