@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- Publish a tested guide to preserving the last successful Django CSV export.
+
 ## 2026-12-03
 
 - Add a source-pinned Doccure booking walkthrough and link it from the project listing.

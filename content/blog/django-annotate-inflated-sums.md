@@ -1,7 +1,7 @@
 ---
 id: 159
 created: '2026-11-27T12:00:00+00:00'
-modified: '2026-11-27T12:00:00+00:00'
+modified: '2026-12-04T12:00:00+00:00'
 title: Why Django annotate() triples your sum when you add a count
 slug: django-annotate-inflated-sums
 status: PB
@@ -103,3 +103,5 @@ assert list(report.order_by("pk").values_list("helpers_n", "gross")) == [
 Read from the inside out. The filter picks tickets for the current event. The empty `order_by()` clears model ordering; the first `values()` sets the grouping key. The last one selects just the total. Because the filter pins a single event and the group is that event, the inner query can return at most one row. For the meetup it returns **no row**, so the outer `Coalesce` supplies zero. The only child rows left to count in the outer query are helper assignments. Django documents this sequence under [aggregates within a Subquery](https://docs.djangoproject.com/en/5.2/ref/models/expressions/#using-aggregates-within-a-subquery-expression).
 
 We ran both querysets on Django 5.2.14 with SQLite 3.53.1. The assertion checks correctness, not speed. If your page displays revenue alone, the simple sum over tickets doesn't need the helper join or this workaround. If you're reviewing a dashboard in a [Django project with source code](/projects/), trace each displayed number back to the rows it should count. A useful regression test for this report: adding a volunteer must change headcount without moving revenue by a cent.
+
+If this report feeds a nightly file, test delivery separately from the totals: [interrupt a Django CSV export and check what the reader receives](/blog/django-csv-export-management-command).

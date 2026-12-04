@@ -10,5 +10,6 @@
 | /developers/ | Developer directory |
 | /makers/ | Makers |
 | /jobs/ | Django jobs |
+| /blog/django-csv-export-management-command | Scheduled CSV exports; Django export command; preserve the last successful export; test a partial CSV write |
 
 Full historical inventories and crawl observations are private in the configured research store. Verify destinations before editing links.
