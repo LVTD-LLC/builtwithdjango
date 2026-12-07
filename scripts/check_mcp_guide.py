@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["Django==5.2.18", "fastmcp==2.14.7"]
+# dependencies = ["Django==5.2.20", "fastmcp==4.2.7", "httpx", "uvicorn"]
 # ///
 """Run with `uv run --python 3.13 scripts/check_mcp_guide.py`.
 
@@ -162,7 +162,9 @@ def main():
         print(
             f"PASS: {len(results)} tool authorization cases, last_used_at, ASGI lifespan, slash redirect and real Client snippet"
         )
-        print(f"Verified with Django {django.get_version()} and FastMCP 2.14.7")
+        import fastmcp
+
+        print(f"Verified with Django {django.get_version()} and FastMCP {fastmcp.__version__}")
 
 
 if __name__ == "__main__":

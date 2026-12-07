@@ -1,7 +1,7 @@
 ---
 id: 157
 created: '2026-06-19 20:12:21.788869+00:00'
-modified: '2026-10-15T08:53:47.636193+00:00'
+modified: '2026-12-07T09:30:00+00:00'
 title: Build a Hosted MCP Server in Django With FastMCP
 slug: build-a-hosted-mcp-server-in-django-with-fastmcp
 status: PB
@@ -57,16 +57,18 @@ This guide does not assume your project has a separate API app or Django REST Fr
 Add [FastMCP](https://gofastmcp.com/getting-started/welcome) to your Django project:
 
 ```bash
-uv add "fastmcp==2.14.7"
+uv add "fastmcp==4.2.7"
 ```
 
 If you are not using `uv`, use your normal dependency manager:
 
 ```bash
-pip install "fastmcp==2.14.7"
+pip install "fastmcp==4.2.7"
 ```
 
-The examples were checked with Python 3.13, Django 5.2.18 and FastMCP 2.14.7. The pin gives you a reproducible starting point, not a reason to skip future security updates. Test the workflow again when upgrading. This guide uses the standalone `fastmcp` package, not `mcp.server.fastmcp`, and imports it like this:
+On December 7, 2026, Built with Django re-ran these examples with Python 3.13.15 and FastMCP 4.2.7, once on Django 5.2.20 (LTS) and once on Django 6.1.4. Earlier versions of this guide pinned FastMCP 2.14.7. The code in Steps 3 to 7 did not need changes for the upgrade: the owner's key returned only that account, and missing, wrong, revoked and disabled-account keys returned an error without account fields. If you already followed the 2.14.7 version, update the pin and repeat the tool-call checks in Step 7 rather than assuming the upgrade is safe.
+
+The pin gives you a reproducible starting point, not a reason to skip future security updates. Test the workflow again when upgrading. This guide uses the standalone `fastmcp` package, not `mcp.server.fastmcp`, and imports it like this:
 
 ```python
 from fastmcp import FastMCP
@@ -498,7 +500,7 @@ There is **no URI after the port** in `proxy_pass`. In particular, do not copy a
 
 Change the URL in `check_mcp.py` to `http://127.0.0.1:8080/mcp/` and run the real tool call again. Repeat the missing, wrong, revoked and disabled-account checks through the proxy, not just against port 8000. A normal Django page should still work through port 8080 too.
 
-Built with Django checked this routing with Python 3.13.15, Django 5.2.18 and FastMCP 2.14.7: both test accounts received only their own data, rejected keys returned no account fields, and repeated tool calls worked with two workers. Removing the mount prefix reproduced a 404. These are functional checks, not a load test or a claim that every MCP session feature works across workers.
+Built with Django checked this routing in October 2026 with Python 3.13.15, Django 5.2.18 and FastMCP 2.14.7; the December 2026 FastMCP 4.2.7 re-test called Uvicorn directly and did not repeat the Nginx setup. In the October check, both test accounts received only their own data, rejected keys returned no account fields, and repeated tool calls worked with two workers. Removing the mount prefix reproduced a 404. These are functional checks, not a load test or a claim that every MCP session feature works across workers.
 
 The header settings assume **one local proxy**. Nginx replaces incoming forwarded headers, and Uvicorn trusts only connections from `127.0.0.1`. Do not replace that allowlist with `*`; a container network or an additional load balancer needs its own explicit trust configuration.
 
