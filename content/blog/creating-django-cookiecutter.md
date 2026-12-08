@@ -1,12 +1,12 @@
 ---
 id: 4
 created: '2022-05-04 21:41:18.280000+00:00'
-modified: '2026-11-03 08:45:00+00:00'
-title: How to Create a Django Cookiecutter from Scratch
+modified: '2026-12-08 09:30:00+00:00'
+title: 'Django Cookiecutter: Use Cookiecutter Django or Build Your Own Template'
 slug: creating-django-cookiecutter
 status: PB
-description: In this tutorial I will show you how you can create your own Django Cookiecutter, which you will be
-  able to reuse or share with others.
+description: Generate a project with Cookiecutter Django (tested on Django 6.0 and Python 3.14, including the
+  psycopg build error), or build and test your own minimal Django Cookiecutter template.
 unsplashID: z8kriatLFdA
 icon: image/upload/v1659728611/blog-post-icon-prod/jxauo4p1y1xdtr3pt5uz.png
 level: BEGINNER
@@ -25,9 +25,40 @@ author: 1
 ---
 A Django Cookiecutter is a project template: `cookiecutter.json` defines the questions, and a directory named `{{ cookiecutter.project_slug }}` holds the files to generate. Start with a small working Django project, replace its package name with that variable, then generate a separate project and run Django's checks inside it.
 
-This walkthrough builds your own minimal template. It is not the larger [Cookiecutter Django project](https://github.com/cookiecutter/cookiecutter-django), which offers many more deployment choices. If you only need a normal Django project, follow the [basic Django setup](/blog/basic-django-setup) instead.
+Many people searching for "cookiecutter django" want [Cookiecutter Django](https://github.com/cookiecutter/cookiecutter-django), the maintained community template, rather than a guide to writing one. The first section below shows what generating a project with it involves today. The rest of the guide builds your own minimal template. If you only need a normal Django project, follow the [basic Django setup](/blog/basic-django-setup) instead.
 
-## Set up a disposable workspace
+## Cookiecutter Django or your own template?
+
+- **Use Cookiecutter Django** when you want a large, opinionated starting point that you will not design yourself: split settings, django-allauth signup with a custom user model, PostgreSQL, and optional Docker, Celery, Sentry, DRF or Django Ninja. You choose those through its [project generation options](https://cookiecutter-django.readthedocs.io/en/latest/1-getting-started/project-generation-options.html) when the project is created.
+- **Build your own template** when your team keeps recreating the same small layout, you do not want PostgreSQL or a signup system by default, or you want to publish your own conventions. That is what the rest of this guide does.
+
+### Generate a Cookiecutter Django project
+
+This was checked on 8 December 2026 against Cookiecutter Django's `main` branch at commit `c984cc0` (3 December 2026), using Cookiecutter 2.7.1 and uv 0.13.9 on Linux. Every default was accepted except the project name:
+
+```bash
+uvx --from "cookiecutter==2.7.1" cookiecutter https://github.com/cookiecutter/cookiecutter-django --no-input project_name="Ticket Desk"
+```
+
+Leave out `--no-input` and the name to answer each prompt yourself, as the project's README shows. The generated `ticket_desk` project pinned Django 6.0.11, required Python 3.14 (`requires-python = "==3.14.*"`) and was configured for PostgreSQL only. The template changes often, so check its README before relying on these versions.
+
+Without Docker, the first `uv sync` failed while building `psycopg-c`, with `fatal error: pg_config.h: No such file or directory`. The generated project's main dependencies request `psycopg[c]`, a C extension that compiles against the PostgreSQL client headers. Psycopg's [installation guide](https://www.psycopg.org/psycopg3/docs/basic/install.html) lists `libpq-dev` (on Debian and Ubuntu) and `pg_config` among the prerequisites, so install those and run `uv sync` again.
+
+On a machine where you cannot install system packages, this local-only workaround skips the C build and relies on the `psycopg[binary]` package in the generated development dependencies:
+
+```bash
+uv sync --no-install-package psycopg-c
+```
+
+uv's [command reference](https://docs.astral.sh/uv/reference/cli/) warns that excluding packages can leave an environment broken; use this only to run the project locally, not as a production setting.
+
+With a local PostgreSQL 15 database and `DATABASE_URL` pointing at it, `manage.py check` reported no issues, `migrate` completed, the 22 generated tests passed, and the development server returned HTTP 200 for the home and signup pages. For the full sequence, including database creation and Redis when Celery is enabled, follow Cookiecutter Django's [local development guide](https://cookiecutter-django.readthedocs.io/en/latest/2-local-development/developing-locally.html). These are local development checks, not a production deployment test.
+
+## Build your own minimal template
+
+The rest of this walkthrough creates a small template from a fresh `startproject`, generates a separate project from it, and runs Django's checks inside the output.
+
+### Set up a disposable workspace
 
 The commands below were checked with Python 3.11, Django 5.2.18 and Cookiecutter 2.6.0. These are a reproducible baseline, not a claim that they are the newest releases. The shell examples use macOS/Linux syntax; Windows virtual-environment activation differs.
 
@@ -46,7 +77,7 @@ django-admin startproject use_weird_name
 
 These use Django's [startproject command](https://docs.djangoproject.com/en/5.2/ref/django-admin/#startproject) and Cookiecutter's [template creation layout](https://cookiecutter.readthedocs.io/en/2.6.0/tutorials/tutorial2.html). The virtual environment stays **outside** the template, so it is not copied into generated projects.
 
-## Turn the project into a template
+### Turn the project into a template
 
 Open `bwd-django-cookiecutter` in your editor. Search the generated Python files for `use_weird_name` and replace that text with `{{ cookiecutter.project_slug }}`. This includes the settings-module references in `manage.py`, `asgi.py` and `wsgi.py`, plus the URL and WSGI settings in `settings.py`.
 
@@ -90,7 +121,7 @@ bwd-django-cookiecutter/
         └── wsgi.py
 ```
 
-## Validate, generate, then enter the output
+### Validate, generate, then enter the output
 
 From `bwd-django-cookiecutter`, first check the JSON, then return to the workspace directory and generate a project:
 
@@ -118,7 +149,7 @@ Check that port 8000 is available before starting the server. If another project
 
 The migration and server commands are documented in Django's [management-command reference](https://docs.djangoproject.com/en/5.2/ref/django-admin/). `runserver` is for development, not production. Before sharing the generated project, use the [version-control guide](/blog/django-version-control) to keep local databases, virtual environments and secret files out of Git.
 
-## Optionally add Poetry metadata
+### Optionally add Poetry metadata
 
 Get the minimal template working before adding more choices. For a Poetry 2 dependency-only project, add `project_description` to the context file:
 
