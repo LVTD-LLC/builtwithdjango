@@ -32,6 +32,12 @@ class RepositoryPostTests(SimpleTestCase):
         self.assertEqual(len({p.id for p in posts}), len(posts))
         self.assertTrue(all(p.get_absolute_url() == f"/blog/{p.slug}" for p in posts))
 
+    def test_published_titles_fit_the_title_tag_without_truncation(self):
+        # components/seo_meta.html renders {{ title|seo_text:70 }}.
+        for post in published_posts():
+            with self.subTest(slug=post.slug):
+                self.assertLessEqual(len(post.title), 70)
+
     def test_archived_social_auth_references_resolve_to_existing_guide(self):
         target = next(post for post in published_posts() if post.slug == "github-auth")
         self.assertEqual(target.status, "PB")
