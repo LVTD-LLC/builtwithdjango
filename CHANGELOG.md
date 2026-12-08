@@ -4,6 +4,8 @@
 
 - Add a tested Cookiecutter Django generation section, including the psycopg build error, to the Django Cookiecutter guide.
 
+- Shorten the Django Cookiecutter guide title so its page title is no longer cut off.
+
 ## 2026-12-07
 
 - Update the Django MCP server guide to FastMCP 4.2.7 after re-testing its examples on Django 5.2 and 6.1.

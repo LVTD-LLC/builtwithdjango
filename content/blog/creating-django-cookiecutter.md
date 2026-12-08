@@ -2,7 +2,7 @@
 id: 4
 created: '2022-05-04 21:41:18.280000+00:00'
 modified: '2026-12-08 09:30:00+00:00'
-title: 'Django Cookiecutter: Use Cookiecutter Django or Build Your Own Template'
+title: 'Django Cookiecutter: Cookiecutter Django or Your Own Template'
 slug: creating-django-cookiecutter
 status: PB
 description: Generate a project with Cookiecutter Django (tested on Django 6.0 and Python 3.14, including the
