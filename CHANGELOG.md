@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- Retitle the GitHub login guide around django-allauth and re-test its setup steps on django-allauth 65.23.1.
+
 ## 2026-12-08
 
 - Add a tested Cookiecutter Django generation section, including the psycopg build error, to the Django Cookiecutter guide.
