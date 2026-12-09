@@ -1,11 +1,11 @@
 ---
 id: 12
 created: '2024-08-07 11:21:38.655442+00:00'
-modified: '2026-10-28 08:45:00+00:00'
-title: Adding Github Auth to Django
+modified: '2026-12-09 09:45:00+00:00'
+title: 'Django-allauth GitHub Login: Add GitHub Sign-In to Django'
 slug: github-auth
 status: PB
-description: Adding our first Social Authentication (Github) via django-allauth
+description: 'Set up django-allauth GitHub login: register the OAuth app, use the exact callback URL, keep the POST confirmation step and test the local sign-in flow.'
 unsplashID: wX2L8L-fGeA
 icon: image/upload/v1723029699/blog-post-icon-prod/mtyxvu5iddzix44tkn4l.png
 level: BEGINNER
@@ -29,11 +29,11 @@ author: 1
 
 In the [previous post we have setup Environment Variable](https://builtwithdjango.com/blog/env-vars) in our [basic-django](https://github.com/builtwithdjango/basic-django) app.
 
-In this tutorial we will be adding our first Social Authentication (Github) via [django-allauth](https://allauth.org/).
+In this tutorial we will add GitHub login, our first social authentication provider, with [django-allauth](https://allauth.org/).
 
 If you haven't setup django-allauth in your app, make sure to go through the [previous tutorial on it](https://builtwithdjango.com/blog/user-authentication). We are setting it up from scratch there.
 
-The [original example PR](https://github.com/builtwithdjango/basic-django/pull/6/files) is historical context. The configuration and local checks below were verified with Python 3.11, Django 5.2.18 and django-allauth 65.19.7. They extend the account setup above; this is not a test of your production OAuth app or email delivery.
+The [original example PR](https://github.com/builtwithdjango/basic-django/pull/6/files) is historical context. The configuration and local checks below were verified with Python 3.13, Django 5.2.20 and django-allauth 65.23.1 (December 2026; first checked in October with django-allauth 65.19.7). They extend the account setup above; this is not a test of your production OAuth app or email delivery.
 
 
 ## Help
@@ -49,7 +49,7 @@ You can also check out other tutorials on Social Auth to get a different prospec
 
 ## Preparation
 
--  Install django-allauth `poetry add "django-allauth[socialaccount]==65.19.7"` ([primer on using poetry if you need it](https://builtwithdjango.com/blog/basic-django-setup))
+-  Install django-allauth `poetry add "django-allauth[socialaccount]==65.23.1"` ([primer on using poetry if you need it](https://builtwithdjango.com/blog/basic-django-setup))
 -  Add the following 2 lines to the existing `INSTALLED_APPS` list in `settings.py`:
 
 ```
@@ -122,7 +122,7 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 ```
 
-Do not add a blanket `VERIFIED_EMAIL` override. In the tested version, the GitHub provider reads each email address's `verified` flag from GitHub. Setting that override to `True` also upgrades provider-unverified addresses to verified inside allauth; signing in with GitHub is not proof that every returned address is verified. See the [GitHub provider implementation](https://github.com/pennersr/django-allauth/blob/65.19.7/allauth/socialaccount/providers/github/provider.py) and [provider configuration](https://docs.allauth.org/en/latest/socialaccount/provider_configuration.html).
+Do not add a blanket `VERIFIED_EMAIL` override. In the tested version, the GitHub provider reads each email address's `verified` flag from GitHub. Setting that override to `True` also upgrades provider-unverified addresses to verified inside allauth; signing in with GitHub is not proof that every returned address is verified. See the [GitHub provider implementation](https://github.com/pennersr/django-allauth/blob/65.23.1/allauth/socialaccount/providers/github/provider.py) and [provider configuration](https://docs.allauth.org/en/latest/socialaccount/provider_configuration.html).
 
 Keep your account email-verification policy from the [authentication tutorial](/blog/user-authentication). Requiring an email field is not the same as verifying ownership. Do not enable automatic matching or connecting to existing local accounts solely to make a test login succeed.
 
