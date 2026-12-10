@@ -1,12 +1,11 @@
 ---
 id: 5
 created: '2022-06-18 15:55:37.856000+00:00'
-modified: '2026-10-29 08:45:00+00:00'
-title: User Authentication in Django
+modified: '2026-12-10 09:30:00+00:00'
+title: 'Django User Authentication with django-allauth and a Custom User'
 slug: user-authentication
 status: PB
-description: In today's post, we will take care of Authentication. We will be setting up a Custom User model with
-  the use of django-allauth.
+description: 'Add signup, login and logout to Django with a custom user model and django-allauth, then switch to email-only login. Re-tested on Django 5.2.'
 unsplashID: Lexcm-6FHRU
 icon: image/upload/v1659728533/blog-post-icon-prod/zat8kiaip1orhnw1mwcr.png
 level: BEGINNER
@@ -24,9 +23,9 @@ Update (08/06/2024): Added Middleware update in `settings.py`
 
 In the [previous post](https://builtwithdjango.com/blog/django-version-control) we went through the process of setting up Version Control for our `basic-django` app.
 
-In today's post, we will take care of [Authentication](https://en.wikipedia.org/wiki/Authentication).
+In today's post, we will take care of [Authentication](https://en.wikipedia.org/wiki/Authentication): a custom user model, signup, login and logout with django-allauth, and an optional switch to [email-only login](#log-in-with-email-instead-of-a-username).
 
-[Django has authentication](https://docs.djangoproject.com/en/4.0/topics/auth/) built into it. For most cases what Django has to offer is fine, but if you ever want to customize or add to the Auth experience they [recommend customizing it](https://docs.djangoproject.com/en/4.0/topics/auth/customizing/). So, that's what we are going to do.
+[Django has authentication](https://docs.djangoproject.com/en/5.2/topics/auth/) built into it. For most cases what Django has to offer is fine, but if you ever want to customize or add to the Auth experience they [recommend customizing it](https://docs.djangoproject.com/en/5.2/topics/auth/customizing/). So, that's what we are going to do.
 
 Together we will go through the process of creating a Custom User Model, integrating `django-allauth` to make out lives easier and to have an option to add social logins in the future, and finally add login, signup, logout logic to our `basic-django` app.
 
@@ -116,7 +115,7 @@ Alright, now we are done with building the `Users` app. Now let's build the logi
 
 Run `poetry add django-allauth`.
 
-The settings below use Django 5.2 and django-allauth 65.19.7. Check the [allauth quickstart](https://docs.allauth.org/en/latest/installation/quickstart.html) when using a different release. 
+The settings below were re-tested in December 2026 with Django 5.2.20, django-allauth 65.23.1 and Python 3.13. Check the [allauth quickstart](https://docs.allauth.org/en/latest/installation/quickstart.html) when using a different release. 
 
 We are not going to do a social authentication, only email, and username, so no need to add `'allauth.socialaccount.providers.{app}',` to `INSTALLED_APPS`. 
 
@@ -241,6 +240,31 @@ We are telling our template engine to display links to `login` and `signup` page
 And you're pretty much done.
 
 Start the development server with `poetry run python manage.py runserver`. Open the signup link, create a test account, then test login and the logout confirmation screen. The logout link opens a confirmation page; it does not log the user out on GET. Django's [runserver documentation](https://docs.djangoproject.com/en/5.2/ref/django-admin/#runserver) covers this development-only command.
+
+## Log in with email instead of a username
+
+With the settings above, the login form accepts a username only. In our test, `ada@example.com` was rejected while `ada` logged in. If your users should sign up and log in with an email address, replace the login and signup settings with:
+
+```python
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_UNIQUE_EMAIL = True
+```
+
+`CustomUser` still has its `username` column, so you do not need a new migration. Signup no longer asks for a username; allauth filled one in from the address (`ada@example.com` became `ada`). Login then accepted `ada@example.com` and `ADA@Example.com`, and rejected the username `ada`.
+
+To accept either a username or an email address, keep the original signup fields and set `ACCOUNT_LOGIN_METHODS = {"email", "username"}`. In our test, `ada`, `ada@example.com` and `ADA@Example.com` all logged in.
+
+Keep `ACCOUNT_UNIQUE_EMAIL = True`. With email as a login method, `manage.py check` reports a critical error if it is `False`, because one address could otherwise match two accounts.
+
+Email login does not verify the address. If you set `ACCOUNT_EMAIL_VERIFICATION = "mandatory"`, check two things before you ship it:
+
+- A new account is redirected to `/accounts/confirm-email/` and stays logged out until the link in the email is opened. With the console backend, the link is printed in the terminal.
+- An account created with `createsuperuser` has no verified email record. Its email login also redirected to `/accounts/confirm-email/`, so confirm the address or log in at `/admin/` with the username.
+
+With mandatory verification, signing up with an existing address showed the same confirmation redirect instead of an "already registered" error, and created no second user. That is allauth's default protection against revealing which addresses have accounts.
+
+These results come from Django's test client on the project in this guide (Django 5.2.20, django-allauth 65.23.1, Python 3.13, SQLite) with the console email backend. See the allauth [login and signup settings](https://docs.allauth.org/en/latest/account/configuration.html) for the full list.
 
 In the next post, we are going to integrate TailwindCSS into our app.
 

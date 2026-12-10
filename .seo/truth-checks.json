@@ -109,10 +109,13 @@
       "include.*allauth.urls",
       "AccountMiddleware",
       "already includes",
-      "runserver"
+      "runserver",
+      "ACCOUNT_LOGIN_METHODS = \\{\"email\"\\}",
+      "confirm-email"
     ],
     "must_not_match": [
       "runserer",
+      "65\\.19\\.7",
       "AboutView",
       "ACCOUNT_AUTHENTICATION_METHOD",
       "Bypass password validation"
