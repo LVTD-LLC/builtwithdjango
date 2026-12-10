@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Add a tested email-only login section to the Django user authentication guide and re-test it on django-allauth 65.23.1.
+
 ## 2026-12-09
 
 - Retitle the GitHub login guide around django-allauth and re-test its setup steps on django-allauth 65.23.1.
