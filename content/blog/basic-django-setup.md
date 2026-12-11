@@ -1,12 +1,12 @@
 ---
 id: 2
 created: '2022-01-27 19:00:02.487000+00:00'
-modified: '2026-12-04T12:00:00+00:00'
-title: Setting up a basic Django project with Poetry
+modified: '2026-12-11T09:30:00+00:00'
+title: 'How to Start a Django Project: Step-by-Step Setup with Poetry'
 slug: basic-django-setup
 status: PB
-description: In this tutorial, we will go through the process of setting up the most basic Django project with Poetry.
-  We will use that as a setup up for other posts and tutorials.
+description: Start a new Django project with django-admin startproject. Quick venv and pip commands, what the trailing
+  dot changes, then a tested Poetry setup with a homepage.
 unsplashID: OVbeSXRk_9E
 icon: image/upload/v1659728681/blog-post-icon-prod/f6xe0hgl4vijlur6xp9w.png
 level: BEGINNER
@@ -24,9 +24,48 @@ tag_list:
 author: 1
 ---
 
-A basic Django project needs an isolated Python environment, a dependency file, and a URL that reaches a view. Here we will use Poetry to install Django, then build a template-backed homepage you can check in your browser.
+A new Django project needs an isolated Python environment, Django installed into it, and one `django-admin startproject` command. The quick start below does that with Python's built-in `venv` and `pip`. The rest of the guide uses Poetry to manage dependencies, then builds a template-backed homepage you can check in your browser.
 
-This walkthrough was checked on Linux with Python 3.11, Poetry 2.2.1, and Django 5.2.18. Those are the tested versions, not a claim that they are the latest releases. The project deliberately stays on Django 5.2; this is a local learning setup, not a production deployment recipe.
+This walkthrough was checked on Linux with Python 3.11, Poetry 2.5.3, and Django 5.2.20. Those are the tested versions, not a claim that they are the latest releases. The project deliberately stays on Django 5.2, the current long-term support series, which runs on Python 3.11; Django 6.x needs Python 3.12 or newer. This is a local learning setup, not a production deployment recipe.
+
+## Quick start: create a Django project with venv and pip
+
+If you only need a project to experiment in, these commands are enough. They use Python's built-in [`venv`](https://docs.python.org/3/library/venv.html) module and the shell syntax for Linux and macOS:
+
+```bash
+mkdir mysite
+cd mysite
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install "django>=5.2.20,<5.3"
+django-admin startproject mysite .
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/`. Django's welcome page says **The install worked successfully! Congratulations!** The server also warns about unapplied migrations; that is expected until you run `python manage.py migrate`. Read [Decide on your user model before migrating](#decide-on-your-user-model-before-migrating) before you run it.
+
+On Windows, Django's guide to [installing Django on Windows](https://docs.djangoproject.com/en/5.2/howto/windows/) creates the environment with `py -m venv` and activates it with the environment's `Scripts\activate.bat`; we did not test the Windows commands here. On Debian and Ubuntu, `python3.11 -m venv` can fail with "ensurepip is not available". The error names the fix: install the matching `python3.11-venv` package, then create the environment again.
+
+### What the trailing dot changes
+
+The final `.` in `django-admin startproject mysite .` tells Django to use the current directory. Leave it out and Django creates another `mysite/` directory for you, so the configuration package ends up one level deeper:
+
+```text
+With the dot:                Without the dot:
+mysite/                      mysite/
+├── manage.py                └── mysite/
+└── mysite/                      ├── manage.py
+    ├── __init__.py              └── mysite/
+    ├── asgi.py                      ├── __init__.py
+    ├── settings.py                  ├── asgi.py
+    ├── urls.py                      ├── settings.py
+    └── wsgi.py                      ├── urls.py
+                                     └── wsgi.py
+```
+
+Both layouts work. Run `manage.py` commands from the directory that contains `manage.py`. In the layout without the dot, that means changing into the inner `mysite/` first. The `.venv` directory is left out of both trees.
+
+The rest of this guide does the same job with Poetry, which records exact dependency versions in a lock file, and then adds a homepage with a test.
 
 ## Prerequisites
 
@@ -48,7 +87,7 @@ Follow the current [official Poetry installation instructions](https://python-po
 poetry --version
 ```
 
-Use Poetry 2.x for the configuration below. We tested 2.2.1. You do not need the optional shell plugin: every project command here uses `poetry run` explicitly.
+Use Poetry 2.x for the configuration below. We tested 2.5.3. You do not need the optional shell plugin: every project command here uses `poetry run` explicitly.
 
 ## Setting up the Environment
 
@@ -67,7 +106,7 @@ package-mode = false
 
 [tool.poetry.dependencies]
 python = ">=3.11,<3.12"
-django = ">=5.2.18,<5.3"
+django = ">=5.2.20,<5.3"
 ```
 
 The Python range deliberately matches our tested interpreter series. The Django range allows later 5.2 patch releases, while avoiding an automatic jump to a different feature release. If you choose another Python series, check [Django's supported Python versions](https://docs.djangoproject.com/en/5.2/faq/install/#what-python-version-can-i-use-with-django) and adjust the range as well as your selected interpreter.
