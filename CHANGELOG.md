@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Publish a tested guide to Django object-level permissions comparing queryset scoping, django-rules and django-guardian, with links from the authentication and reusable-models guides.
+
 - Retitle the basic Django setup guide around starting a Django project, add a tested venv and pip quick start that explains the startproject trailing dot, and re-test the Poetry walkthrough on Poetry 2.5.3 and Django 5.2.20.
 
 ## 2026-12-10

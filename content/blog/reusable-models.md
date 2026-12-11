@@ -1,7 +1,7 @@
 ---
 id: 9
 created: '2024-05-22 06:48:45.298332+00:00'
-modified: '2026-11-21 10:53:00+00:00'
+modified: '2026-12-11T12:00:00+00:00'
 title: How I Use Reusable Models in Django
 slug: reusable-models
 status: PB
@@ -84,7 +84,7 @@ class BaseModel(models.Model):
         abstract = True
 ```
 
-A concrete subclass gets an automatic primary key unless you define one yourself. Here `uuid` is a separate field, not the primary key. Random UUIDs make identifiers harder to enumerate, but **a UUID is not authorization**: a view still needs to check who may access the object. This field also has no database uniqueness constraint; if you use it for unique URL lookups, plan and validate that constraint rather than assuming randomness enforces it.
+A concrete subclass gets an automatic primary key unless you define one yourself. Here `uuid` is a separate field, not the primary key. Random UUIDs make identifiers harder to enumerate, but **a UUID is not authorization**: a view still needs to check who may access the object. The [Django object-level permissions guide](/blog/django-object-level-permissions) compares queryset scoping, django-rules and django-guardian for that check. This field also has no database uniqueness constraint; if you use it for unique URL lookups, plan and validate that constraint rather than assuming randomness enforces it.
 
 Keep `abstract = True`. Django copies these fields into each concrete subclass; it does not create a base table. Without it, you get multi-table inheritance instead. Existing production tables need a deliberate migration plan, not a delete-and-rebuild shortcut.
 

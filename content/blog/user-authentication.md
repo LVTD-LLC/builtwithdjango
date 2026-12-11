@@ -1,7 +1,7 @@
 ---
 id: 5
 created: '2022-06-18 15:55:37.856000+00:00'
-modified: '2026-12-10 09:30:00+00:00'
+modified: '2026-12-11T12:00:00+00:00'
 title: 'Django User Authentication with django-allauth and a Custom User'
 slug: user-authentication
 status: PB
@@ -271,3 +271,5 @@ In the next post, we are going to integrate TailwindCSS into our app.
 Once signup, login and logout work locally, continue with [adding GitHub sign-in](/blog/github-auth) if your users need a social login option. That guide covers the OAuth app, callback URL and provider email-verification behavior; GitHub is not required for the username/password flow above.
 
 To style the working signup page, follow the [allauth template and error-styling walkthrough](/blog/styling-authentication-pages). It keeps validation in allauth and renders the configured form fields with escaped errors.
+
+Logging in tells your app who the user is, not which records they may change. When users own data, read [how Django permissions handle individual objects](/blog/django-object-level-permissions) before relying on `has_perm()` in your views.

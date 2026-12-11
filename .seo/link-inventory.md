@@ -11,5 +11,6 @@
 | /makers/ | Makers |
 | /jobs/ | Django jobs |
 | /blog/django-csv-export-management-command | Scheduled CSV exports; Django export command; preserve the last successful export; test a partial CSV write |
+| /blog/django-object-level-permissions | Django object-level permissions; why has_perm returns False for an object; django-guardian vs django-rules; scope querysets by owner; Django authorization |
 
 Full historical inventories and crawl observations are private in the configured research store. Verify destinations before editing links.
