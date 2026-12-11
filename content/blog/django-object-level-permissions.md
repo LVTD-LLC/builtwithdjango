@@ -1,7 +1,7 @@
 ---
 id: 161
 created: '2026-12-11T12:00:00+00:00'
-modified: '2026-12-11T12:00:00+00:00'
+modified: '2026-12-11T12:30:00+00:00'
 title: 'Django Object-Level Permissions: has_perm, Guardian or Rules'
 slug: django-object-level-permissions
 status: PB
@@ -150,7 +150,7 @@ class NoteEditRules(PermissionRequiredMixin, DetailView):
     permission_required = "notes.change_note"
 ```
 
-Alice got `200` for her note and `403` for Carol's; Carol got `200` for her own. Because the rule runs on the object, also scope list querysets with the equivalent filter. django-rules answers "may she edit this note?", not "which notes may she see?"
+Alice got `200` for her note and `403` for Carol's; Carol got `200` for her own. Because the rule runs on the object, also scope list querysets with the equivalent filter, such as `Note.objects.filter(owner=request.user)`. django-rules answers "may she edit this note?", not "which notes may she see?"
 
 ## Fix 3: store per-row grants with django-guardian
 
@@ -180,7 +180,7 @@ assign_perm("notes.change_note", dave, carol_note)
 
 That fifth row is the trap. `get_objects_for_user()` defaults to `accept_global_perms=True`, so a user with the model-wide permission (Alice, via her group) gets every row. That is what you want when the global permission means "editor of everything." If group permissions mean something else in your app, pass `accept_global_perms=False` or keep global and per-row grants on different permission names.
 
-Guardian adds tables and migrations, and grants need cleanup when people leave or objects are deleted. In return you get an audit-friendly answer to "who was given access to this?"
+Guardian adds tables and migrations. Grants point at rows through a generic key, so they need cleanup when objects are deleted, and revoking someone's access means removing their grants (Guardian already denies deactivated users). In return you get an audit-friendly answer to "who was given access to this?"
 
 ## The permission cache gotcha
 
@@ -193,9 +193,9 @@ Four open-source projects in the Built with Django catalog show each approach. W
 | Project | Approach | Evidence |
 |---|---|---|
 | [Baby Buddy](/projects/baby-buddy) | Built-in model permissions | `ModelBackend` after django-axes' lockout backend in [settings](https://github.com/babybuddy/babybuddy/blob/59742df47f4083784186aeffc4d7d615323cbbaf/babybuddy/settings/base.py#L156-L159); core create, update and delete views use a [`PermissionRequiredMixin` subclass](https://github.com/babybuddy/babybuddy/blob/59742df47f4083784186aeffc4d7d615323cbbaf/babybuddy/mixins.py#L16-L18). One owner check: a timer can be [consumed by its owner or a user with `core.delete_timer`](https://github.com/babybuddy/babybuddy/blob/59742df47f4083784186aeffc4d7d615323cbbaf/core/models.py#L707-L712) |
-| [Healthchecks](/projects/healthchecks) | Membership checks, no Django permissions | [`_get_project_for_user()`](https://github.com/healthchecks/healthchecks/blob/486b7b1911277690937a81568a7751dead47e1d2/hc/front/views.py#L172-L194) allows superusers and the owner, returns `404` without a `Member` row, and raises `PermissionDenied` for read-only members on write actions |
-| [Paperless-ngx](/projects/paperless-ngx) | django-guardian plus an owner check | [Guardian's backend before `ModelBackend`](https://github.com/paperless-ngx/paperless-ngx/blob/1fe50b4b6f1755fc4ddf7de5941e5ff97ecfbdd1/src/paperless/settings/__init__.py#L313-L317); its [API permission class](https://github.com/paperless-ngx/paperless-ngx/blob/1fe50b4b6f1755fc4ddf7de5941e5ff97ecfbdd1/src/documents/permissions.py#L78-L101) allows the owner, checks object permissions for others, and allows objects with no owner |
-| [NetBox](/projects/netbox) | Custom permission model and backend | An [`ObjectPermission` model](https://github.com/netbox-community/netbox/blob/3d944b8d686b376ceb428cd4c6ff64820d0f9341/netbox/users/models/permissions.py#L17-L47) with actions and JSON constraints; the [backend's `has_perm()`](https://github.com/netbox-community/netbox/blob/3d944b8d686b376ceb428cd4c6ff64820d0f9341/netbox/netbox/authentication/__init__.py#L115-L166) turns constraints into a queryset filter and checks the row exists ([docs](https://netboxlabs.com/docs/netbox/administration/permissions/)) |
+| [Healthchecks](/projects/healthchecks) | Membership checks, no Django permissions | [`_get_project_for_user()`](https://github.com/healthchecks/healthchecks/blob/486b7b1911277690937a81568a7751dead47e1d2/hc/front/views.py#L172-L194) allows superusers and the owner and returns `404` without a `Member` row; `_get_rw_project_for_user()` raises `PermissionDenied` for read-only members on write actions |
+| [Paperless-ngx](/projects/paperless-ngx) | django-guardian plus an owner check | [Guardian's backend before `ModelBackend`](https://github.com/paperless-ngx/paperless-ngx/blob/1fe50b4b6f1755fc4ddf7de5941e5ff97ecfbdd1/src/paperless/settings/__init__.py#L313-L317); its [API permission class](https://github.com/paperless-ngx/paperless-ngx/blob/1fe50b4b6f1755fc4ddf7de5941e5ff97ecfbdd1/src/documents/permissions.py#L78-L101), a Django REST Framework object-permission class (DRF's own permission layer is outside this lab), allows the owner, checks object permissions for others, and allows objects with no owner |
+| [NetBox](/projects/netbox) | Custom permission model and backend | An [`ObjectPermission` model](https://github.com/netbox-community/netbox/blob/3d944b8d686b376ceb428cd4c6ff64820d0f9341/netbox/users/models/permissions.py#L17-L48) with actions and JSON constraints; the [backend's `has_perm()`](https://github.com/netbox-community/netbox/blob/3d944b8d686b376ceb428cd4c6ff64820d0f9341/netbox/netbox/authentication/__init__.py#L115-L166) turns constraints into a queryset filter and checks the row exists ([docs](https://netboxlabs.com/docs/netbox/administration/permissions/)) |
 
 The pattern follows the product. Baby Buddy's `Child` model has no owner field, so every account on an instance works with the same children's records and "who may edit feedings" is a role question. Healthchecks has teams, so access follows project membership. Paperless-ngx shares individual documents, so it stores grants. NetBox administrators write policies such as "change active sites in the Americas region," which its documentation expresses as a JSON query filter rather than one grant per row.
 
@@ -208,7 +208,7 @@ Paperless-ngx's last branch is a product decision to copy deliberately: a docume
 3. **People share individual objects with specific users or groups**: django-guardian, with a plan for revoking grants and for what global permissions mean.
 4. **Administrators define conditional policies across many models**: you are building a policy system. Study NetBox's design before writing your own.
 
-Whatever you choose, test the denials, not just the happy path. The lab's eight tests check another user's note, a missing permission, an anonymous request, a deactivated owner and the stale cache. A passing test where Alice edits her own note proves nothing about Carol's. Logging failed attempts is a separate decision: Djass's [Django audit log guide](https://djass.dev/blog/django-audit-log) points out that a rejected permission change leaves no model history and needs its own audit event.
+Whatever you choose, test the denials, not just the happy path. The lab's eight tests check another user's note, a missing permission, an anonymous request, a deactivated owner and the stale cache. A passing test where Alice edits her own note proves nothing about Carol's. Logging failed attempts is a separate decision: Djass's [Django audit log guide](https://djass.dev/blog/django-audit-log) points out that a rejected permission change can leave no model history and needs its own audit event.
 
 ## Lab details
 
