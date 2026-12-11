@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Retitle the basic Django setup guide around starting a Django project, add a tested venv and pip quick start that explains the startproject trailing dot, and re-test the Poetry walkthrough on Poetry 2.5.3 and Django 5.2.20.
+
 ## 2026-12-10
 
 - Add a tested email-only login section to the Django user authentication guide and re-test it on django-allauth 65.23.1.
