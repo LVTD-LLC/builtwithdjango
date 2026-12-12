@@ -4,12 +4,12 @@
 
 {% block meta %}
     {% firstof canonical_path "/projects/" as projects_canonical_path %}
-    {% include "components/seo_meta.html" with title="Django Projects | Built with Django" description="Discover real projects and apps built with Django." canonical_path=projects_canonical_path robots=robots twitter_card="summary" image_alt="Built with Django logo" %}
+    {% include "components/seo_meta.html" with title="Django Projects: Websites and Apps Built with Django" description="Browse websites and apps built with Django: SaaS products, tools, side projects and open-source codebases, with search, an open-source filter and guided code-reading paths." canonical_path=projects_canonical_path robots=robots twitter_card="summary" image_alt="Built with Django logo" %}
 {% endblock meta %}
 
 {% block content %}
 {% url 'submit_project' as submit_project_url %}
-{% include "components/page-hero.html" with kicker="Project directory" title="Discover what Django can do." description="Real products, open-source apps, and side projects. Find your next source of inspiration." cta_url=submit_project_url cta_label="Submit a project" %}
+{% include "components/page-hero.html" with kicker="Project directory" title="Websites and apps built with Django." description="Real products, open-source apps, and side projects from the Django community. Search by idea or technology, or filter for source code you can read." cta_url=submit_project_url cta_label="Submit a project" %}
 
 <section class="pb-16">
   <div class="bw-container">
@@ -144,9 +144,9 @@
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "Projects Built with Django",
-    "dateModified": "2026-11-04",
-    "description": "Discover real projects and apps built with Django.",
+    "name": "Websites and Apps Built with Django",
+    "dateModified": "2026-12-12",
+    "description": "Browse websites and apps built with Django: SaaS products, tools, side projects and open-source codebases.",
     "thumbnailUrl": "{% absolute_url '/static/vendors/images/logo.png' %}",
     "url": "{% canonical_url '/projects/' %}",
     "author": {
