@@ -121,6 +121,7 @@ class SeoSitemapTests(TestCase):
         self.assertEqual(entries["https://builtwithdjango.com/tools/django-secret/"], "2026-10-09")
         self.assertEqual(entries["https://builtwithdjango.com/tools/format-html/"], "2026-11-06")
         self.assertEqual(entries["https://builtwithdjango.com/"], "2026-11-05")
+        self.assertEqual(entries["https://builtwithdjango.com/projects/"], "2026-12-12")
 
     def test_sitemap_excludes_submission_form_without_changing_login_redirect(self):
         Site.objects.update_or_create(pk=1, defaults={"domain": "builtwithdjango.com", "name": "Built with Django"})
@@ -274,6 +275,18 @@ class SeoPageRenderTests(TestCase):
             email="page-author@example.com",
             password="test-pass",
         )
+
+    def test_project_directory_targets_websites_built_with_django(self):
+        response = self.client.get(reverse("projects"))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        title = "Django Projects: Websites and Apps Built with Django"
+        self.assertLessEqual(len(title), 70)
+        self.assertIn(f"<title>{title}</title>", html)
+        self.assertIn("Websites and apps built with Django.", html)
+        self.assertIn('"name": "Websites and Apps Built with Django"', html)
+        self.assertIn('"dateModified": "2026-12-12"', html)
 
     def test_job_submission_destination_survives_switch_to_signup(self):
         response = self.client.get(reverse("post_job"), follow=True)

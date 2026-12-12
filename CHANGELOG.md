@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+
+- Retitle the project directory around websites and apps built with Django, with a clearer heading, description and structured data, and update its sitemap date.
+
 ## 2026-12-11
 
 - Correct source details in the Django object-level permissions guide: the Healthchecks read-write helper, Guardian grant cleanup, the Djass audit-log wording, the NetBox model link and Paperless-ngx's DRF permission class, and add a list-queryset example to the django-rules section.
