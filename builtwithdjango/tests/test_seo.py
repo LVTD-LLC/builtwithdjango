@@ -288,6 +288,23 @@ class SeoPageRenderTests(TestCase):
         self.assertIn('"name": "Websites and Apps Built with Django"', html)
         self.assertIn('"dateModified": "2026-12-12"', html)
 
+    def test_developer_directory_targets_hiring_and_job_board_links_to_it(self):
+        response = self.client.get(reverse("developers"))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        title = "Hire Django Developers: Freelance and Full-Time Profiles"
+        self.assertLessEqual(len(title), 70)
+        self.assertIn(f"<title>{title}</title>", html)
+        self.assertIn(">Hire Django developers</h1>", html)
+        self.assertIn('"name": "Hire Django Developers"', html)
+        self.assertIn(f'href="{reverse("post_job")}"', html)
+
+        response = self.client.get(reverse("jobs"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Looking to hire a Django developer?")
+        self.assertContains(response, f'href="{reverse("developers")}" class="bw-button')
+
     def test_job_submission_destination_survives_switch_to_signup(self):
         response = self.client.get(reverse("post_job"), follow=True)
         self.assertContains(response, f'href="{reverse("account_signup")}?next=%2Fjobs%2Fnew"')

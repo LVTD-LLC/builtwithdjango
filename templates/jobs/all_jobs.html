@@ -48,6 +48,14 @@
         {% endif %}
       </nav>
     {% endif %}
+
+    <aside class="bw-surface mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="hire-developers-heading">
+      <div>
+        <h2 id="hire-developers-heading" class="text-xl font-black">Looking to hire a Django developer?</h2>
+        <p class="mt-2 text-sm leading-6 bw-muted">Browse Django developers open to freelance, contract and full-time work, and contact them directly.</p>
+      </div>
+      <a href="{% url 'developers' %}" class="bw-button bw-button-secondary">Browse Django developers</a>
+    </aside>
   </div>
 </section>
 

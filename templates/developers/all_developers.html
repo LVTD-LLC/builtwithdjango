@@ -3,12 +3,12 @@
 {% load markdown_extras %}
 
 {% block meta %}
-    {% include "components/seo_meta.html" with title="Django Developers | Built with Django" description="Discover Django developers available for work." canonical_path="/developers/" twitter_card="summary" image_alt="Built with Django logo" %}
+    {% include "components/seo_meta.html" with title="Hire Django Developers: Freelance and Full-Time Profiles" description="Browse Django developers open to freelance, contract and full-time work. Each profile shows availability, role, location and a direct contact email." canonical_path="/developers/" twitter_card="summary" image_alt="Built with Django logo" %}
 {% endblock meta %}
 
 {% block content %}
 {% url 'update-profile' as update_profile_url %}
-{% include "components/page-hero.html" with kicker="Developer directory" title="Hire Django people" description="A community directory for developers who know Django and teams looking for practical web builders." cta_url=update_profile_url cta_label="Create your profile" %}
+{% include "components/page-hero.html" with kicker="Developer directory" title="Hire Django developers" description="Developers who build with Django and are open to work. Each profile shows availability, role, location and an email address, so you can contact them directly." cta_url=update_profile_url cta_label="Create your profile" %}
 
 <section class="pb-16">
   <div class="bw-container">
@@ -40,6 +40,21 @@
         {% endfor %}
       </ul>
     </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      <div class="bw-surface p-6">
+        <h2 class="text-lg font-black">Check availability</h2>
+        <p class="mt-2 text-sm leading-6 bw-muted">Actively Looking means the developer wants a new role or project now. Open to Offers means they will consider the right one. Currently Busy means they are booked for now.</p>
+      </div>
+      <div class="bw-surface p-6">
+        <h2 class="text-lg font-black">Match the engagement</h2>
+        <p class="mt-2 text-sm leading-6 bw-muted">Profiles list the work each developer accepts: part-time or full-time contracts, or part-time or full-time employment, along with their seniority, location and timezone.</p>
+      </div>
+      <div class="bw-surface p-6">
+        <h2 class="text-lg font-black">Contact them directly</h2>
+        <p class="mt-2 text-sm leading-6 bw-muted">Open a profile to email the developer. If you would rather have developers come to you, <a href="{% url 'post_job' %}" class="font-bold text-[var(--bw-primary-dark)] underline">post a Django job</a>.</p>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock content %}
@@ -49,10 +64,10 @@
   {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    "name": "Django Developers",
+    "name": "Hire Django Developers",
     "about": "Reverse Job Board",
-    "description": "Discover Django developers available for work.",
-    "abstract": "Discover Django developers available for work.",
+    "description": "Browse Django developers open to freelance, contract and full-time work.",
+    "abstract": "Browse Django developers open to freelance, contract and full-time work.",
     "thumbnailUrl": "{% absolute_url '/static/vendors/images/logo.png' %}",
     "url": "{% canonical_url '/developers/' %}",
     "author": {
