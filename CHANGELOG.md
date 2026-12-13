@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- Retarget the developer directory at teams hiring Django developers, with a clearer title, heading and description, a short guide to availability, engagement types and direct contact, and a link from the jobs board for visitors looking to hire.
+
 ## 2026-12-12
 
 - Retitle the project directory around websites and apps built with Django, with a clearer heading, description and structured data, and update its sitemap date.
