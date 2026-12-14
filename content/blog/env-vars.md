@@ -1,11 +1,11 @@
 ---
 id: 11
 created: '2024-08-06 08:39:55.810329+00:00'
-modified: '2026-10-23 08:45:00+00:00'
-title: Setting up Environment Variables in Django
+modified: '2026-12-14 09:30:00+00:00'
+title: 'Django Environment Variables: django-environ and .env Setup'
 slug: env-vars
 status: PB
-description: In this tutorial, we are going to add support for environment variables in our app.
+description: 'Load a .env file in Django with django-environ: parse DEBUG as a boolean, require SECRET_KEY, let deployment variables win, and keep secrets out of Git.'
 unsplashID: Led9c1SSNFo
 icon: image/upload/v1722933596/blog-post-icon-prod/gmvwabnxdcbg99nhtrua.png
 level: BEGINNER
@@ -28,7 +28,7 @@ Environment variables let one Django codebase use different settings locally and
 
 **Corrected October 23, 2026:** the earlier version recommended `overwrite=True` for every setup. That makes file values replace existing process environment variables, not merely “refresh” them. A development `.env` could then replace production configuration. Keep the default precedence unless you deliberately want the file to win.
 
-This walkthrough uses Python 3.11, Django 5.2.18 and django-environ 0.14.0. It continues from a working project such as [basic Django setup](/blog/basic-django-setup). The [original tutorial PR](https://github.com/builtwithdjango/basic-django/pull/5/files) is historical; use the corrected steps below.
+This walkthrough was re-tested on December 14, 2026 with Python 3.11, Django 5.2.20 and django-environ 0.14.0. It continues from a working project such as [basic Django setup](/blog/basic-django-setup). The [original tutorial PR](https://github.com/builtwithdjango/basic-django/pull/5/files) is historical; use the corrected steps below.
 
 ## 1. Install the reader and exclude local secrets
 

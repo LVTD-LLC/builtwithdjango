@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- Retitle the Django environment variables guide around django-environ and .env files, with a clearer description, and re-test its settings on Django 5.2.20.
+
 ## 2026-12-13
 
 - Retarget the developer directory at teams hiring Django developers, with a clearer title, heading and description, a short guide to availability, engagement types and direct contact, and a link from the jobs board for visitors looking to hire.
