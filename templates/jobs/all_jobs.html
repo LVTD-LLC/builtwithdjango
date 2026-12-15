@@ -5,6 +5,7 @@
 {% block meta %}
     {% firstof canonical_path "/jobs/" as jobs_canonical_path %}
     {% include "components/seo_meta.html" with title="Django Jobs | Built with Django" description="Django jobs for developers who want to work with Django." canonical_path=jobs_canonical_path robots=robots twitter_card="summary" image_alt="Built with Django logo" %}
+    <link rel="alternate" type="application/rss+xml" title="Django Jobs | Built with Django" href="{% url 'jobs_feed' %}" />
 {% endblock meta %}
 
 {% block content %}
@@ -22,10 +23,14 @@
         </ul>
       </div>
     {% else %}
-      <div class="bw-surface p-8 text-center">
-        <h2 class="text-2xl font-black">No jobs are live right now</h2>
-        <p class="mx-auto mt-3 max-w-md bw-muted">The board is quiet today. Post a Django role if your team is hiring.</p>
-        <a href="{% url 'post_job' %}" class="bw-button bw-button-accent mt-6">Post the first job</a>
+      <div class="bw-surface p-8 text-center" data-jobs-empty-state>
+        <h2 class="text-2xl font-black">No Django jobs are live right now</h2>
+        <p class="mx-auto mt-3 max-w-xl bw-muted">Listings stay on this board for 60 days, and none are open today. Follow the jobs RSS feed to see the next Django role as soon as it is posted.</p>
+        <div class="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="{% url 'jobs_feed' %}" class="bw-button bw-button-secondary" data-analytics-event="cta clicked" data-analytics-cta="jobs rss" data-analytics-location="jobs empty state">Follow Django jobs by RSS</a>
+          <a href="{% url 'post_job' %}" class="bw-button bw-button-accent">Post a Django job</a>
+        </div>
+        <p class="mx-auto mt-6 max-w-xl text-sm leading-6 bw-muted">Looking for teams that use Django? <a href="{% url 'projects' %}" class="font-bold underline" data-analytics-event="cta clicked" data-analytics-cta="browse projects" data-analytics-location="jobs empty state">Browse websites and apps built with Django</a> to see which companies run it in production.</p>
       </div>
     {% endif %}
 

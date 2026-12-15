@@ -471,3 +471,65 @@ class JobSubmissionDigestTests(TestCase):
             )
         self.assertIn("1 job submission", send.call_args.args[1])
         self.assertNotIn("sql-probe", send.call_args.args[1])
+
+
+class JobBoardEmptyStateTests(TestCase):
+    def setUp(self):
+        # Python CI has no compiled assets; browser/frontend checks cover them.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
+
+    def test_empty_board_points_job_seekers_to_feed_and_projects(self):
+        Job.objects.create(
+            title="Expired Django role",
+            listing_url="https://example.com/expired",
+            company_name="Expired Co",
+            approved=True,
+            created_datetime=timezone.now() - timedelta(days=61),
+        )
+
+        response = self.client.get(reverse("jobs"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No Django jobs are live right now")
+        self.assertNotContains(response, "Expired Django role")
+        feed_url = reverse("jobs_feed")
+        self.assertContains(
+            response,
+            f'<link rel="alternate" type="application/rss+xml" title="Django Jobs | Built with Django" href="{feed_url}" />',
+            html=False,
+        )
+        self.assertContains(response, f'href="{feed_url}" class="bw-button bw-button-secondary"')
+        self.assertContains(response, f'href="{reverse("projects")}" class="font-bold underline"')
+
+    def test_live_board_hides_empty_state(self):
+        Job.objects.create(
+            title="Live Django role",
+            listing_url="https://example.com/live",
+            company_name="Live Co",
+            approved=True,
+            created_datetime=timezone.now() - timedelta(days=1),
+        )
+
+        response = self.client.get(reverse("jobs"))
+
+        self.assertContains(response, "Live Django role")
+        self.assertNotContains(response, "data-jobs-empty-state")
+
+
+class LatestJobsFeedTests(TestCase):
+    def test_feed_items_carry_publication_dates(self):
+        Job.objects.create(
+            title="Django engineer",
+            listing_url="https://example.com/django-engineer",
+            company_name="Feed Co",
+            approved=True,
+            created_datetime=timezone.now() - timedelta(days=3),
+        )
+
+        response = self.client.get(reverse("jobs_feed"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<title>Django engineer at Feed Co</title>")
+        self.assertContains(response, "<pubDate>")
