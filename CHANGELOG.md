@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Make the empty Django jobs board useful for job seekers: explain that listings stay up for 60 days, link the jobs RSS feed (now advertised to feed readers and dated per listing), and point visitors to projects built with Django to find teams using it.
+
 ## 2026-12-14
 
 - Retitle the Django environment variables guide around django-environ and .env files, with a clearer description, and re-test its settings on Django 5.2.20.

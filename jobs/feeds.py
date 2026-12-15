@@ -15,5 +15,8 @@ class LatestJobsFeed(Feed):
     def item_title(self, item):
         return f"{item.title} at {item.company_name}"
 
+    def item_pubdate(self, item):
+        return item.created_datetime
+
     def item_description(self, item):
         return truncatewords(item.description, 50)
