@@ -474,6 +474,12 @@ class JobSubmissionDigestTests(TestCase):
 
 
 class JobBoardEmptyStateTests(TestCase):
+    def setUp(self):
+        # Python CI has no compiled assets; browser/frontend checks cover them.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
+
     def test_empty_board_points_job_seekers_to_feed_and_projects(self):
         Job.objects.create(
             title="Expired Django role",
