@@ -15,17 +15,25 @@ import sys
 import tempfile
 from pathlib import Path
 
+APP = "account_mcp"
+
 
 def main():
     article = Path(__file__).resolve().parents[1] / "content/blog/build-a-hosted-mcp-server-in-django-with-fastmcp.md"
-    blocks = re.findall(r"```python\n(.*?)```", article.read_text(), re.S)
+    text = article.read_text()
+    # The django-mcp-server package installs a top-level `mcp_server` module,
+    # so the guide must not tell readers to create an app with that name.
+    shell_blocks = re.findall(r"```bash\n(.*?)```", text, re.S)
+    assert not any("startapp mcp_server" in block for block in shell_blocks), "Guide must not create an app named mcp_server"
+    assert any(f"startapp {APP}" in block for block in shell_blocks), f"Guide should create the {APP} app"
+    blocks = re.findall(r"```python\n(.*?)```", text, re.S)
 
     def snippet(prefix):
         return next(block for block in blocks if block.startswith(prefix))
 
     with tempfile.TemporaryDirectory(prefix="bwd-mcp-guide-") as directory:
         root = Path(directory)
-        app = root / "mcp_server"
+        app = root / APP
         app.mkdir()
         (app / "__init__.py").write_text("")
         for name, prefix in [
@@ -41,7 +49,7 @@ def main():
 
         settings.configure(
             SECRET_KEY="isolated-example-test-only",
-            INSTALLED_APPS=["django.contrib.auth", "django.contrib.contenttypes", "mcp_server"],
+            INSTALLED_APPS=["django.contrib.auth", "django.contrib.contenttypes", APP],
             DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": str(root / "db.sqlite3")}},
             ROOT_URLCONF="test_urls",
             ALLOWED_HOSTS=["testserver"],
@@ -54,7 +62,7 @@ def main():
         from django.core.management import call_command
         from django.db import connections
         from django.utils import timezone
-        from mcp_server.models import MCPApiKey
+        from account_mcp.models import MCPApiKey
         from starlette.testclient import TestClient
 
         call_command("migrate", run_syncdb=True, verbosity=0)

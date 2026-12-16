@@ -301,5 +301,17 @@
       "/\\* new \\*/",
       "Django = \"\\^4.0.4\""
     ]
+  },
+  {
+    "claim": "The MCP guide does not tell readers to create an app named mcp_server (collides with the django-mcp-server package module)",
+    "paths": [
+      "content/blog/build-a-hosted-mcp-server-in-django-with-fastmcp.md"
+    ],
+    "must_match": [
+      "python manage.py startapp account_mcp"
+    ],
+    "must_not_match": [
+      "python manage.py startapp mcp_server\n```"
+    ]
   }
 ]

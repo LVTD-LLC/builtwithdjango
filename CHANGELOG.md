@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- Rename the example app in the hosted Django MCP server guide to `account_mcp`, because the django-mcp-server package installs a `mcp_server` module that blocks `startapp mcp_server`, and add a section comparing the guide's FastMCP approach with that package, including its current `mcp` 2.x import failure. Re-tested on Django 5.2.20 and 6.1.4 with FastMCP 4.2.7.
+
 ## 2026-12-15
 
 - Make the empty Django jobs board useful for job seekers: explain that listings stay up for 60 days, link the jobs RSS feed (now advertised to feed readers and dated per listing), and point visitors to projects built with Django to find teams using it.
