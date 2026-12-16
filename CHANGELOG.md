@@ -2,6 +2,8 @@
 
 ## 2026-12-16
 
+- Support Cloudflare R2 media uploads and separate public image URLs while retaining existing storage defaults.
+
 - Rename the example app in the hosted Django MCP server guide to `account_mcp`, because the django-mcp-server package installs a `mcp_server` module that blocks `startapp mcp_server`, and add a section comparing the guide's FastMCP approach with that package, including its current `mcp` 2.x import failure. Re-tested on Django 5.2.20 and 6.1.4 with FastMCP 4.2.7.
 
 ## 2026-12-15
