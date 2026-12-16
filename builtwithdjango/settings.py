@@ -15,6 +15,7 @@ import os
 
 import cloudinary
 import environ
+from builtwithdjango.media_storage import media_config
 import logfire
 import posthog
 import sentry_sdk
@@ -360,7 +361,7 @@ AWS_S3_REGION_NAME = "eu-east-1"
 AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL")
 AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY")
-AWS_STORAGE_BUCKET_NAME = f"bwd-{ENVIRONMENT}"
+AWS_STORAGE_BUCKET_NAME = env("AWS_S3_BUCKET_NAME", default=f"bwd-{ENVIRONMENT}")
 # AWS_S3_FILE_OVERWRITE = False
 
 STORAGES = {
@@ -381,8 +382,10 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+MEDIA_URL, STORAGES["default"]["OPTIONS"] = media_config(
+    STORAGES["default"]["OPTIONS"], env("R2_MEDIA_HOST", default="")
+)
 
-MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media/")
 
 # Sites
