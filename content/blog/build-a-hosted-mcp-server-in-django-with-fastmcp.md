@@ -1,7 +1,7 @@
 ---
 id: 157
 created: '2026-06-19 20:12:21.788869+00:00'
-modified: '2026-12-07T09:30:00+00:00'
+modified: '2026-12-16T09:00:00+00:00'
 title: Build a Hosted MCP Server in Django With FastMCP
 slug: build-a-hosted-mcp-server-in-django-with-fastmcp
 status: PB
@@ -44,13 +44,35 @@ AI client -> https://example.com/mcp -> FastMCP -> Django User/database
 
 The MCP server will:
 
-* live in its own Django app called `mcp_server`
+* live in its own Django app called `account_mcp`
 * run as a hosted HTTP endpoint at `/mcp`
 * use an API key to identify the current user
 * expose a `get_user_info` tool
 * return safe account data for that user
 
 This guide does not assume your project has a separate API app or Django REST Framework. It assumes a normal Django project with a normal user model. If you are starting from scratch, start with the [basic Django project setup guide](https://builtwithdjango.com/blog/basic-django-setup) first.
+
+## FastMCP or the django-mcp-server package?
+
+There are two common ways to add MCP to Django. If you searched for "django-mcp-server", you probably want the second one. They solve slightly different problems.
+
+**This guide: FastMCP mounted next to Django.** You write each tool yourself, decide inside every tool which user is calling, and serve the standalone [`fastmcp`](https://pypi.org/project/fastmcp/) package from Django's ASGI entrypoint. It suits a small set of deliberate tools, such as "show this user's account" or "summarize this user's invoices", where you want the authorization check written out in plain Python.
+
+**The [django-mcp-server](https://github.com/omarbenhamid/django-mcp-server) package.** You add `mcp_server` to `INSTALLED_APPS`, include its URLs and declare toolsets. According to its README, it can expose a model through a `ModelQueryToolset` subclass, turn Django REST Framework views into tools, work on both WSGI and ASGI, and use DRF authentication classes through the `DJANGO_MCP_AUTHENTICATION_CLASSES` setting.
+
+Where the package is the better fit:
+
+* You want to expose several models quickly and are comfortable reviewing each queryset it publishes.
+* You already use Django REST Framework and want to reuse those views and authentication classes. The package requires DRF.
+* You want to stay on WSGI. This guide's approach needs the ASGI entrypoint.
+
+What we found when we checked it on December 16, 2026:
+
+* The latest PyPI release was 0.5.7, from October 10, 2025. It declares `mcp>=1.8.0` with no upper bound.
+* In a fresh Python 3.13 environment, installing `django-mcp-server==0.5.7` resolved `mcp` 2.3.0, the current release, and importing `mcp_server` failed with `ImportError: cannot import name 'FastMCP' from 'mcp.server'`. With `mcp` 1.30.0 installed instead, the import got past that point. If you choose the package, pin `mcp` below 2 or check the project for a newer release first.
+* The package installs a top-level Python module called `mcp_server`. With it installed, `python manage.py startapp mcp_server` stops with `CommandError: 'mcp_server' conflicts with the name of an existing Python module`. That is why this guide names its own app `account_mcp`. Earlier versions of this guide used `mcp_server`. If you followed one of them, your app works as it is, but you cannot add the package next to it without renaming the app first. Renaming changes the app label and its database table names, so plan it as its own migration rather than a quick search and replace.
+
+We only checked installation and imports for the package. We did not test its tools, authentication or WSGI support, so treat the README points above as its own description, not our results.
 
 ## Step 1: Install FastMCP
 
@@ -66,7 +88,7 @@ If you are not using `uv`, use your normal dependency manager:
 pip install "fastmcp==4.2.7"
 ```
 
-On December 7, 2026, Built with Django re-ran these examples with Python 3.13.15 and FastMCP 4.2.7, once on Django 5.2.20 (LTS) and once on Django 6.1.4. Earlier versions of this guide pinned FastMCP 2.14.7. The code in Steps 3 to 7 did not need changes for the upgrade: the owner's key returned only that account, and missing, wrong, revoked and disabled-account keys returned an error without account fields. If you already followed the 2.14.7 version, update the pin and repeat the tool-call checks in Step 7 rather than assuming the upgrade is safe.
+On December 7, 2026, Built with Django re-ran these examples with Python 3.13.15 and FastMCP 4.2.7, once on Django 5.2.20 (LTS) and once on Django 6.1.4. On December 16, 2026, we renamed the example app to `account_mcp` and ran Steps 2 to 7 again from a fresh `startproject` with Python 3.13.5 and FastMCP 4.2.7, on Django 5.2.20 and on Django 6.1.4, with the same results. Earlier versions of this guide pinned FastMCP 2.14.7. The code in Steps 3 to 7 did not need changes for the upgrade: the owner's key returned only that account, and missing, wrong, revoked and disabled-account keys returned an error without account fields. If you already followed the 2.14.7 version, update the pin and repeat the tool-call checks in Step 7 rather than assuming the upgrade is safe.
 
 The pin gives you a reproducible starting point, not a reason to skip future security updates. Test the workflow again when upgrading. This guide uses the standalone `fastmcp` package, not `mcp.server.fastmcp`, and imports it like this:
 
@@ -81,7 +103,7 @@ A hosted MCP server uses [MCP Streamable HTTP](https://modelcontextprotocol.io/s
 Create a new Django app:
 
 ```bash
-python manage.py startapp mcp_server
+python manage.py startapp account_mcp
 ```
 
 Add it to `INSTALLED_APPS`:
@@ -89,11 +111,13 @@ Add it to `INSTALLED_APPS`:
 ```python
 INSTALLED_APPS = [
     # ...
-    "mcp_server",
+    "account_mcp",
 ]
 ```
 
-The exact folder layout does not matter. For a beginner guide, a root-level `mcp_server` app is easiest to understand. If your project uses a different layout, keep the imports consistent with your own project.
+The exact folder layout does not matter. For a beginner guide, a root-level `account_mcp` app is easiest to understand. If your project uses a different layout, keep the imports consistent with your own project.
+
+Avoid naming this app `mcp_server`. The django-mcp-server package installs a module with that name, so `startapp` refuses it when the package is present, and the two would clash if you added the package later.
 
 A simple layout:
 
@@ -102,7 +126,7 @@ my_project/
   asgi.py
   settings.py
   urls.py
-mcp_server/
+account_mcp/
   __init__.py
   admin.py
   apps.py
@@ -118,7 +142,7 @@ If your app already has API keys, you can reuse them. But many beginner Django a
 
 The simplest safe setup is a small API key model linked to Django's user model. Store a hash of the key, not the raw key.
 
-In `mcp_server/models.py`:
+In `account_mcp/models.py`:
 
 ```python
 import hashlib
@@ -164,7 +188,7 @@ class MCPApiKey(models.Model):
 Create and run the migration:
 
 ```bash
-python manage.py makemigrations mcp_server
+python manage.py makemigrations account_mcp
 python manage.py migrate
 ```
 
@@ -176,7 +200,7 @@ python manage.py shell
 
 ```python
 from django.contrib.auth import get_user_model
-from mcp_server.models import MCPApiKey
+from account_mcp.models import MCPApiKey
 
 User = get_user_model()
 user = User.objects.get(email="you@example.com")
@@ -188,14 +212,14 @@ Show the raw key only once. After that, only the hash is stored.
 
 ## Step 4: Authenticate MCP requests with the API key
 
-Create `mcp_server/auth.py`:
+Create `account_mcp/auth.py`:
 
 ```python
 from django.db import close_old_connections
 from django.utils import timezone
 from starlette.datastructures import Headers
 
-from mcp_server.models import MCPApiKey
+from account_mcp.models import MCPApiKey
 
 
 def get_bearer_token(headers: Headers) -> str:
@@ -255,7 +279,7 @@ The AI client can ask for data. Django decides which user's data it is allowed t
 
 ## Step 5: Create the FastMCP server
 
-Create `mcp_server/server.py`:
+Create `account_mcp/server.py`:
 
 ```python
 from asgiref.sync import sync_to_async
@@ -263,7 +287,7 @@ from django.db import close_old_connections
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_request
 
-from mcp_server.auth import authenticate_mcp_headers
+from account_mcp.auth import authenticate_mcp_headers
 
 mcp = FastMCP(
     name="My Django App",
@@ -323,7 +347,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "my_project.settings")
 
 django_application = get_asgi_application()
 
-from mcp_server.server import mcp  # noqa: E402
+from account_mcp.server import mcp  # noqa: E402
 
 raw_mcp_application = mcp.http_app(path="/")
 
