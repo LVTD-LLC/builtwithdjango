@@ -96,7 +96,7 @@ match the ports/hostnames the browser can reach.
   tests, and discovers each app's `tests.py`.
 - CI additionally runs Django system checks, migration-drift checks, Python
   compilation, coverage, and a clean frontend build.
-- Use `make test-pgsandbox` only with an explicit sandbox `DATABASE_URL`.
+- Use `make test-external-db` only with an explicit sandbox `DATABASE_URL`.
 
 ## Job submission abuse controls
 
