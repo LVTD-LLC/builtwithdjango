@@ -3,7 +3,7 @@ import subprocess
 from pathlib import Path
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
 
 class HTMLFormatterTests(SimpleTestCase):
@@ -80,3 +80,28 @@ class HTMLFormatterTests(SimpleTestCase):
     {% endfor %}
 </ul>"""
         self.assertEqual(response.json()["formatted_html"].strip(), expected)
+
+
+class DjangoSecretPageTests(TestCase):
+    def setUp(self):
+        # Python-only CI has no compiled frontend manifest.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
+
+    def test_page_documents_django_generator_and_deploy_check(self):
+        response = self.client.get("/tools/django-secret/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<h1 class=\"bw-heading-lg\">Django Secret Key Generator</h1>", html=False)
+        self.assertContains(response, "from django.core.management.utils import get_random_secret_key")
+        self.assertContains(response, "security.W009")
+        self.assertContains(response, 'id="what-is-secret-key"')
+
+    def test_documented_generator_output_passes_secret_key_length_rule(self):
+        from django.core.checks.security.base import SECRET_KEY_MIN_LENGTH
+        from django.core.management.utils import get_random_secret_key
+
+        key = get_random_secret_key()
+        self.assertEqual(len(key), SECRET_KEY_MIN_LENGTH)
+        self.assertFalse(key.startswith("django-insecure-"))

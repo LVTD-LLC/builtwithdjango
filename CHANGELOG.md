@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- Expand the Django secret key generator page: explain what `SECRET_KEY` protects (sessions, messages, password-reset tokens and signing) and that rotating it does not affect user passwords, add Django's own `get_random_secret_key()` command, shell quoting advice, and how `check --deploy` flags weak or `django-insecure-` keys (`security.W009`). Re-tested on Django 5.2.20 and 6.1.4.
+
 ## 2026-12-16
 
 - Support Cloudflare R2 media uploads and separate public image URLs while retaining existing storage defaults.
