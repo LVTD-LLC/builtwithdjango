@@ -24,7 +24,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
         return {
             "home": date(2026, 11, 5),
             "blog": date(2026, 10, 19),
-            "generate_django_secret_page": date(2026, 10, 9),
+            "generate_django_secret_page": date(2026, 12, 17),
             "projects": date(2026, 12, 12),
             "developers": date(2026, 12, 13),
             "jobs": date(2026, 12, 13),
