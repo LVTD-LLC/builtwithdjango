@@ -1,4 +1,4 @@
-.PHONY: serve manage makemigrations shell test test-pgsandbox bash test-webhook stripe-listen restart-worker prod-shell
+.PHONY: serve manage makemigrations shell test test-external-db bash test-webhook stripe-listen restart-worker prod-shell
 
 serve:
 	docker compose up -d --build
@@ -16,13 +16,13 @@ shell:
 test:
 	docker compose run --rm backend pytest $(ARGS)
 
-test-pgsandbox:
-	@test -n "$$DATABASE_URL" || (echo "DATABASE_URL is required. Create a pgsandbox database, then run: DATABASE_URL='postgresql://...' make test-pgsandbox"; exit 1)
-	@pgsandbox_database_url=$$(printf '%s' "$$DATABASE_URL" | sed -e 's/@localhost\([:/]\)/@host.docker.internal\1/' -e 's/@127\.0\.0\.1\([:/]\)/@host.docker.internal\1/' -e 's/@\[::1\]\([:/]\)/@host.docker.internal\1/'); \
+test-external-db:
+	@test -n "$$DATABASE_URL" || (echo "DATABASE_URL is required. Create a temporary database, then run: DATABASE_URL='postgresql://...' make test-external-db"; exit 1)
+	@external_database_url=$$(printf '%s' "$$DATABASE_URL" | sed -e 's/@localhost\([:/]\)/@host.docker.internal\1/' -e 's/@127\.0\.0\.1\([:/]\)/@host.docker.internal\1/' -e 's/@\[::1\]\([:/]\)/@host.docker.internal\1/'); \
 	docker compose run --rm --no-deps \
 		-e DJANGO_TEST_USE_DATABASE_URL=true \
 		-e DJANGO_TEST_REUSE_EXISTING_DATABASE=true \
-		-e DATABASE_URL="$$pgsandbox_database_url" \
+		-e DATABASE_URL="$$external_database_url" \
 		backend pytest --reuse-db $(ARGS)
 
 bash:

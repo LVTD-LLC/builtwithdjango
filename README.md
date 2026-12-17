@@ -26,13 +26,13 @@ Pass pytest arguments with `ARGS`:
 make test ARGS="api/tests.py -v"
 ```
 
-To run against an isolated Postgres database from `pgsandbox-mcp`, create a sandbox database, then pass its connection string as `DATABASE_URL`:
+To run against an isolated Postgres database, create a sandbox database, then pass its connection string as `DATABASE_URL`:
 
 ```bash
-DATABASE_URL="postgresql://..." make test-pgsandbox
+DATABASE_URL="postgresql://..." make test-external-db
 ```
 
-The `test-pgsandbox` target rewrites `localhost` and `127.0.0.1` database hosts to `host.docker.internal` for the backend container, uses `builtwithdjango.test_settings`, and runs pytest with `--reuse-db` because sandbox roles do not create separate Django test databases.
+The `test-external-db` target rewrites `localhost` and `127.0.0.1` database hosts to `host.docker.internal` for the backend container, uses `builtwithdjango.test_settings`, and runs pytest with `--reuse-db` because sandbox roles do not create separate Django test databases.
 
 ## Observability
 
