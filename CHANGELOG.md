@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- Bring back two pruned articles on their original URLs as rewritten guides. "Django Frontend: How to Choose Between Templates, HTMX and React" covers templates + htmx (with Django 6 template partials, tested on Django 6.1.4), Alpine.js/Stimulus, React/Vue/Svelte islands via django-vite, Inertia, and a separate API frontend, with open-source catalog examples. "Django Project Ideas: 16 Real Open-Source Projects to Learn From" pairs beginner, intermediate and advanced ideas with catalog projects and the specific source files worth reading. The posts link to each other; the other ten pruned articles stay unpublished.
 - Publish a comparison of Django document management systems: Paperless-ngx and Mayan EDMS checked from their latest releases (Django pins, Celery worker setup, search, install path, license), why Papermerge is no longer a Django app since 3.3, a pip-install test of Mayan EDMS 4.12.2, and a standard-library script to re-check the dependency pins. Link it from the object-level permissions guide and the Paperless-ngx reading path on the projects page.
 - Publish a tested Django Unfold admin setup guide: why listing `unfold` after `django.contrib.admin` leaves the admin empty with 404s, the Python 3.13 requirement since django-unfold 0.111, switching model admins and inlines, and re-registering User and Group with Unfold's forms. Tested on Django 5.2.20 and 6.1.4 with django-unfold 0.112.0. Link it from the reusable models guide.
 

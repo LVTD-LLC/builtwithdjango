@@ -46,19 +46,22 @@
     ]
   },
   {
-    "claim": "Frontend comparison distinguishes verified site architecture from optional integrations",
+    "claim": "Frontend guide distinguishes verified site architecture, tested htmx partial code and API-auth ownership",
     "paths": [
       "content/blog/7-top-frontend-frameworks-for-seamless-django-integration.md"
     ],
     "must_match": [
-      "rather than a React SPA",
-      "Authentication Needs Integration",
-      "Those choices do not generate a React or Vue application"
+      "Built with Django itself renders Django templates with Stimulus, Turbo and Alpine.js",
+      "patch_vary_headers(response, [\"HX-Request\"])",
+      "authorization lives in the Django API",
+      "json_script"
     ],
     "must_not_match": [
       "including platforms like Built with Django",
       "Supports authentication, image optimization, and internationalization out-of-the-box",
-      "provide boilerplates for integrating Django with React, Vue"
+      "provide boilerplates for integrating Django with React, Vue",
+      "Comparative Table",
+      "widely adopted for high-traffic"
     ]
   },
   {
@@ -312,6 +315,22 @@
     ],
     "must_not_match": [
       "python manage.py startapp mcp_server\n```"
+    ]
+  },
+  {
+    "claim": "Project ideas cite real catalog projects and verified repository paths without invented statistics",
+    "paths": [
+      "content/blog/10-inspiring-django-projects-to-boost-your-skills.md"
+    ],
+    "must_match": [
+      "github.com/pinry/pinry/blob/master/core/fetch.py",
+      "EventPluginSignal",
+      "connection.on_commit",
+      "Check the license before you copy code"
+    ],
+    "must_not_match": [
+      "87% of employers",
+      "insights.stackoverflow.com/survey/2025"
     ]
   }
 ]

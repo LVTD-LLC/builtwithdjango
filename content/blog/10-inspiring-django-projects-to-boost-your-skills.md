@@ -1,12 +1,12 @@
 ---
 id: 19
 created: '2025-12-11 20:38:59.925205+00:00'
-modified: '2025-12-11 20:38:59.925205+00:00'
-title: 10 Inspiring Django Projects to Boost Your Skills
+modified: '2026-12-18T18:00:00+00:00'
+title: 'Django Project Ideas: 16 Real Open-Source Projects to Learn From'
 slug: 10-inspiring-django-projects-to-boost-your-skills
-status: DR
-description: Discover 10 inspiring Django projects that demonstrate real-world applications. Get ideas and level
-  up your coding abilities with practical examples.
+status: PB
+description: Django project ideas for beginner, intermediate and advanced developers, each paired with a real
+  open-source Django project and the exact code worth reading.
 unsplashID: ''
 icon: ''
 level: BEGINNER
@@ -21,194 +21,166 @@ tag_list:
 - id: 41
   name: learn Django by building
   slug: learn-django-by-building
-- id: 42
-  name: Django portfolio projects
-  slug: django-portfolio-projects
 author: 1
 ---
-The Django web framework has established itself as a cornerstone for rapid, secure, and scalable web development. Yet, many developers—whether beginners or seasoned professionals—often face a common challenge: finding fresh and practical [Django project ideas](https://builtwithdjango.com/projects/) that genuinely enhance their skills. This report presents ten inspiring Django portfolio projects, each selected for its educational value, real-world applicability, and ability to demonstrate advanced Django concepts. By exploring these Django examples, developers can learn Django by building, deepen their understanding of the framework, and create a compelling portfolio that stands out in the competitive tech landscape. The projects highlighted here draw from a synthesis of recent research, best practices, and community-driven insights, ensuring relevance and reliability for learners and professionals alike.
+Most lists of Django project ideas stop at "build a blog" or "build a to-do app." That's fine for a first weekend. But you'll learn much faster if you can compare your version with how experienced developers solved the same problem in production.
 
-## The Importance of Django Portfolio Projects
+So every idea below comes with a **real, open-source Django project** from the [Built with Django catalog](https://builtwithdjango.com/projects/), plus the specific files worth reading. They're grouped by difficulty, and each one teaches something the previous level doesn't.
 
-Building Django portfolio projects is not just an exercise in coding; it is a strategic approach to mastering the Django web framework. Practical application through project-based learning bridges the gap between theoretical Django tutorials and real-world development challenges. [According to recent surveys](https://insights.stackoverflow.com/survey/2025), 87% of employers in the web development sector prioritize candidates with demonstrable project experience over those with only theoretical knowledge. This underscores the significance of hands-on Django project ideas for career advancement and skill validation.
+*All repositories and file paths were checked in December 2026. Large projects move code around; if a link breaks, search the repository for the file name.*
 
-## Criteria for Selecting Inspiring Django Projects
+## How to use this list
 
-To ensure the selection of projects is both inspiring and educational, the following criteria were applied:
+1. **Build your version first.** Keep the scope small: one model, one or two flows.
+2. **Then read the real project.** Look at the files listed for that idea and compare. How is their model different from yours? What edge cases did they handle that you missed?
+3. **Steal one idea and put it in your own code.** That's where the learning sticks.
 
-- **Real-world relevance:** Projects solve actual problems or mimic production scenarios.
-- **Skill diversity:** Each project introduces different aspects of Django, from authentication to REST APIs.
-- **Scalability:** Projects are designed to be extendable, allowing further experimentation.
-- **Community recognition:** Preference for projects that have garnered attention or are frequently recommended in the [Django community](https://builtwithdjango.com/?ref=lvtd.dev&utm_source=lvtd.dev).
+One note: these projects use different licenses (MIT, BSD, GPL, AGPL and others). Reading code to learn is fine. Check the license before you copy code into something you ship.
 
-## 1. Personal Portfolio Website
+## Beginner Django project ideas
 
-A personal portfolio website is a foundational Django project that enables developers to showcase their skills, completed projects, and professional background. This project typically includes user authentication, a blog section, and an interactive contact form. It is an excellent starting point for those looking to [learn Django by building something immediately useful](https://realpython.com/django-portfolio/).
+These need models, forms, views, templates and the admin. Nothing more exotic.
 
-**Key Features:**
-- Custom admin interface for easy content management
-- Dynamic project and blog post listings
-- Integration with third-party services (e.g., GitHub, LinkedIn)
+### 1. A pastebin with syntax highlighting and expiry
 
-**Learning Outcomes:**
-- Mastery of Django’s Model-View-Template (MVT) architecture
-- Implementation of user authentication and form handling
+**Build:** paste text, pick a language, get a short URL, and have pastes expire after a set time.
 
-## 2. E-Commerce Platform
+**You'll learn:** short unique IDs, third-party libraries in views, and scheduled cleanup with a management command.
 
-Developing a full-featured e-commerce platform is a challenging yet rewarding Django project idea. This project covers a wide range of skills, including product catalog management, shopping cart functionality, order processing, and payment integration.
+**Study:** [dpaste](https://builtwithdjango.com/projects/dpaste) ([GitHub](https://github.com/DarrenOfficial/dpaste)). Read [`dpaste/highlight.py`](https://github.com/DarrenOfficial/dpaste/blob/master/dpaste/highlight.py) to see how it wraps Pygments. Then read [`cleanup_snippets.py`](https://github.com/DarrenOfficial/dpaste/blob/master/dpaste/management/commands/cleanup_snippets.py), a management command that purges expired snippets and is meant to run on a schedule.
 
-**Key Features:**
-- Product search and filtering
-- Secure user registration and checkout
-- Integration with payment gateways (Stripe, PayPal)
+### 2. A bookmark manager with tags and search
 
-**Learning Outcomes:**
-- Handling complex database relationships
-- Implementing secure transactions and user sessions
-- Working with Django’s signals and middleware
+**Build:** save URLs, fetch the page title automatically, tag bookmarks and search them.
 
-**Statistics:** E-commerce projects are among the top three most requested [Django tutorials](https://builtwithdjango.com/tutorials/), reflecting their popularity and practical value.
+**You'll learn:** many-to-many relations, building `Q` objects dynamically, and fetching external pages safely.
 
-## 3. Social Media Application
+**Study:** [linkding](https://builtwithdjango.com/projects/linkding) ([GitHub](https://github.com/sissbruecker/linkding)). [`bookmarks/services/search_query_parser.py`](https://github.com/sissbruecker/linkding/blob/master/bookmarks/services/search_query_parser.py) parses the search syntax. [`bookmarks/queries.py`](https://github.com/sissbruecker/linkding/blob/master/bookmarks/queries.py) turns it into ORM `Q` objects. When you're ready, [`bookmarks/api/routes.py`](https://github.com/sissbruecker/linkding/blob/master/bookmarks/api/routes.py) shows a clean Django REST Framework API on top of the same models.
 
-A social media platform built with Django demonstrates proficiency in user interaction, real-time updates, and scalable architecture. This project typically includes features such as user profiles, friend requests, messaging, and activity feeds.
+### 3. A Pinterest-style image board
 
-**Key Features:**
-- Real-time notifications using Django Channels
-- RESTful API endpoints for mobile integration
-- Advanced user authentication (OAuth, social login)
+**Build:** pin an image from a URL, add tags, and browse a board.
 
-**Learning Outcomes:**
-- Asynchronous programming with Django Channels
-- API development with Django REST Framework (DRF)
-- Implementing social authentication (e.g., GitHub Auth)
+**You'll learn:** file and image handling, and a lesson most tutorials skip: **fetching user-supplied URLs on your server is a security risk.**
 
-## 4. Blogging Platform with Markdown Support
+**Study:** [Pinry](https://builtwithdjango.com/projects/pinry) ([GitHub](https://github.com/pinry/pinry)). Read [`core/fetch.py`](https://github.com/pinry/pinry/blob/master/core/fetch.py). Its docstring explains how an unrestricted image fetch lets a user make the server request internal addresses (SSRF), and the code shows how to restrict fetching to public addresses. Add the same protection to your own version.
 
-A [blogging platform](https://www.rasulkireev.com/tag/Django/) is a classic Django example that remains highly relevant. By adding Markdown support, developers can enhance content creation and formatting capabilities for end users.
+### 4. A recipe manager with URL import
 
-**Key Features:**
-- Rich text editing with Markdown
-- Tagging and categorization of posts
-- Commenting system with moderation tools
+**Build:** store recipes with ingredients and steps, scale servings, and import a recipe from a website.
 
-**Learning Outcomes:**
-- Integrating third-party packages (e.g., django-markdownx)
-- Customizing Django’s admin interface
-- Implementing content moderation workflows
+**You'll learn:** modeling structured data (ingredients, units, steps) and parsing messy external input.
 
-## 5. Job Board Platform
+**Study:** [Tandoor Recipes](https://builtwithdjango.com/projects/tandoor-dev) ([GitHub](https://github.com/TandoorRecipes/recipes)). Read [`cookbook/helper/recipe_url_import.py`](https://github.com/TandoorRecipes/recipes/blob/develop/cookbook/helper/recipe_url_import.py) for importing from the web. The [`cookbook/integration/`](https://github.com/TandoorRecipes/recipes/tree/develop/cookbook/integration) folder has one importer per external recipe app, a good example of keeping many similar integrations organized.
 
-A job board is a practical Django project idea that aligns closely with the needs of the developer community. Platforms like [Built with Django](https://builtwithdjango.com/jobs/) exemplify how such applications can serve both job seekers and employers. To facilitate this, employers can easily [post new job listings](https://builtwithdjango.com/jobs/new) on such platforms.
+### 5. A habit or baby tracker with charts
 
-**Key Features:**
-- Job listing and application management
-- Employer and candidate dashboards
-- Email notifications and application tracking
+**Build:** log events (sleep, feedings, workouts, habits) quickly from a phone, then see trends.
 
-**Learning Outcomes:**
-- Designing multi-user systems with role-based permissions
-- Email integration and background task processing
-- Building scalable, filterable search interfaces
+**You'll learn:** time-based data, aggregating it for reports, and server-rendered charts.
 
-**Data Point:** [Job boards built with Django](https://www.djangoproject.com/foundation/) have seen a 40% increase in usage by tech companies seeking specialized talent in 2025.
+**Study:** [Baby Buddy](https://builtwithdjango.com/projects/baby-buddy) ([GitHub](https://github.com/babybuddy/babybuddy)). The [`reports/graphs/`](https://github.com/babybuddy/babybuddy/tree/master/reports/graphs) folder has one file per chart, each building a Plotly graph from model data. [`api/views.py`](https://github.com/babybuddy/babybuddy/blob/master/api/views.py) exposes the same data through Django REST Framework viewsets.
 
-## 6. Online Learning Platform (LMS)
+## Intermediate Django project ideas
 
-With the rise of remote education, creating a Learning Management System (LMS) is both timely and complex. This Django project covers user registration, course management, quizzes, and progress tracking.
+These add background work, APIs and processes that run outside the request/response cycle.
 
-**Key Features:**
-- Video and document uploads
-- Interactive quizzes and grading
-- Progress dashboards for students and instructors
+### 6. An uptime or cron-job monitor
 
-**Learning Outcomes:**
-- File handling and media management in Django
-- Complex form processing and validation
-- Data visualization with Django templates
+**Build:** give each job a unique ping URL, expect a ping on a schedule, and send an alert when one is late.
 
-## 7. RESTful API for Mobile Apps
+**You'll learn:** designing a tiny, very fast endpoint, plus a long-running worker process that checks state and sends notifications.
 
-Developing a RESTful API using Django REST Framework is essential for modern web and mobile development. This project focuses on creating a backend that can power mobile applications or single-page apps (SPAs).
+**Study:** [Healthchecks](https://builtwithdjango.com/projects/healthchecks) ([GitHub](https://github.com/healthchecks/healthchecks)). Start with the `ping` view in [`hc/api/views.py`](https://github.com/healthchecks/healthchecks/blob/master/hc/api/views.py). Then read [`hc/api/management/commands/sendalerts.py`](https://github.com/healthchecks/healthchecks/blob/master/hc/api/management/commands/sendalerts.py), a management command that loops, finds checks going down and sends alerts using a thread pool. It's a clear example of a worker that needs no Celery.
 
-**Key Features:**
-- Token-based authentication (JWT)
-- Throttling and rate limiting
-- Versioned API endpoints
+### 7. A workout and nutrition tracker with a public API
 
-**Learning Outcomes:**
-- Serialization and deserialization of data
-- Secure API design and documentation (Swagger/OpenAPI)
-- Integration with frontend frameworks (React, Vue)
+**Build:** exercises, workout plans, logged sessions and meals, all available to a mobile app through an API.
 
-## 8. Real-Time Chat Application
+**You'll learn:** API design with Django REST Framework: viewsets, filtering, permissions and throttling.
 
-A real-time chat application is an advanced Django project that leverages WebSockets and asynchronous processing. This project is ideal for demonstrating expertise in modern web communication protocols.
+**Study:** [wger](https://builtwithdjango.com/projects/wger) ([GitHub](https://github.com/wger-project/wger)). The [`wger/exercises/api/`](https://github.com/wger-project/wger/tree/master/wger/exercises/api) package splits API concerns into separate files: `views.py`, `serializers.py`, `filtersets.py`, `permissions.py` and `throttling.py`. Copy that layout once your own API outgrows a single file.
 
-**Key Features:**
-- One-on-one and group chat rooms
-- Typing indicators and message delivery status
-- User presence tracking
+### 8. A document manager with OCR and auto-tagging
 
-**Learning Outcomes:**
-- Implementing WebSockets with Django Channels
-- Managing asynchronous tasks and background jobs
-- Real-time data synchronization
+**Build:** upload or email in PDFs, extract their text, and suggest tags and correspondents automatically.
 
-## 9. Data Visualization Dashboard
+**You'll learn:** Celery tasks, processing pipelines and adding a little machine learning to a Django app.
 
-A data visualization dashboard built with Django showcases the ability to process and present complex data interactively. This project is particularly valuable for developers interested in data science or analytics.
+**Study:** [Paperless-ngx](https://builtwithdjango.com/projects/paperless-ngx) ([GitHub](https://github.com/paperless-ngx/paperless-ngx)). Follow a document through [`src/documents/consumer.py`](https://github.com/paperless-ngx/paperless-ngx/blob/dev/src/documents/consumer.py), see the Celery `shared_task` functions in [`src/documents/tasks.py`](https://github.com/paperless-ngx/paperless-ngx/blob/dev/src/documents/tasks.py), and see how [`src/documents/classifier.py`](https://github.com/paperless-ngx/paperless-ngx/blob/dev/src/documents/classifier.py) uses scikit-learn to suggest metadata.
 
-**Key Features:**
-- Interactive charts and graphs (using Chart.js or D3.js)
-- User-customizable reports
-- Export functionality (CSV, PDF)
+### 9. A project tracker with live updates
 
-**Learning Outcomes:**
-- Integrating JavaScript libraries with Django templates
-- Handling large datasets efficiently
-- Building RESTful endpoints for data retrieval
+**Build:** projects, user stories and a kanban board where other users' changes show up without a refresh.
 
-## 10. Community Forum Platform
+**You'll learn:** emitting change events from your models and pushing them to connected clients.
 
-A community forum platform is a comprehensive Django project that combines user management, content moderation, and real-time interaction. It is an excellent example of a scalable, multi-user application.
+**Study:** [Taiga](https://builtwithdjango.com/projects/taiga) (backend on [GitHub](https://github.com/taigaio/taiga-back)). Read [`taiga/events/events.py`](https://github.com/taigaio/taiga-back/blob/main/taiga/events/events.py), where helpers like `emit_event_for_model` publish model changes through a pluggable backend (RabbitMQ or PostgreSQL, in [`taiga/events/backends/`](https://github.com/taigaio/taiga-back/tree/main/taiga/events/backends)) so a separate events service can deliver them to browsers. Note the detail: `emit_event` can defer sending with `connection.on_commit`, so clients don't hear about a change before its transaction commits.
 
-**Key Features:**
-- Threaded discussions and private messaging
-- Reputation and badge systems
-- Moderation tools and spam detection
+### 10. An inventory system with plugins
 
-**Learning Outcomes:**
-- Implementing complex permission systems
-- Building notification and moderation workflows
-- Scaling applications for high user concurrency
+**Build:** parts, stock locations, stock movements and purchase orders, with a way for others to extend it.
 
-## Comparative Overview of Project Complexity and Learning Outcomes
+**You'll learn:** modeling inventory and history, and designing a plugin system so other developers can add features without forking.
 
-| Project | Complexity | Key Django Concepts Covered | Real-World Application |
-|---|---|---|---|
-| Portfolio Website | Low | MVT, Auth, Forms | Personal Branding |
-| E-Commerce Platform | High | DB Relations, Sessions, Middleware | Online Retail |
-| Social Media App | High | Channels, REST, OAuth | Networking |
-| Blogging Platform | Medium | Admin, Markdown, Moderation | Content Creation |
-| Job Board | Medium | Multi-User, Email, Search | Recruitment |
-| LMS | High | Media, Forms, Visualization | Online Education |
-| RESTful API | Medium | DRF, JWT, API Design | Mobile/SPA Backend |
-| Real-Time Chat | High | Channels, Async, WebSockets | Communication |
-| Data Dashboard | Medium | Data Viz, Templates, REST | Analytics |
-| Community Forum | High | Permissions, Moderation, Scaling | Community Building |
+**Study:** [InvenTree](https://builtwithdjango.com/projects/inventree) ([GitHub](https://github.com/inventree/InvenTree)). Browse [`src/backend/InvenTree/plugin/`](https://github.com/inventree/InvenTree/tree/master/src/backend/InvenTree/plugin) to see how plugins are discovered, registered and exposed through the API and admin.
 
-## Integrating Tools and Resources from Built with Django
+## Advanced Django project ideas
 
-The [Built with Django](https://builtwithdjango.com/) platform stands out as a comprehensive hub for Django developers. It not only provides guides and Django tutorials but also showcases a curated collection of [Django portfolio projects for inspiration](https://builtwithdjango.com/projects/new/). Notably, it offers practical development tools such as the [Django Secret Key Generator](https://builtwithdjango.com/tools/secret-key-generator/) and [HTML Formatter](https://builtwithdjango.com/tools/html-formatter/), which streamline common development tasks.
+These are production-scale problems: extensibility, multi-tenancy, real-time delivery and high write volume. Don't try to read these codebases end to end. Pick one subsystem and trace it.
 
-Additionally, Built with Django features a [job board](https://builtwithdjango.com/jobs/) and a [developer directory](https://builtwithdjango.com/developers/), addressing the pain points of finding specialized Django job opportunities and hiring skilled developers. The platform’s [podcast](https://builtwithdjango.com/podcast/) further enriches the community by sharing insights from experienced Django professionals, while its newsletter keeps subscribers updated on the latest Django framework updates and best practices.
+### 11. An event ticketing platform with payment plugins
 
-## Connections Between Project-Based Learning and Career Advancement
+**Build:** events, ticket types, a checkout flow and pluggable payment providers.
 
-Research consistently shows that developers who learn Django by building real-world projects not only retain knowledge better but also demonstrate higher employability. [According to a 2025 LinkedIn report](https://www.linkedin.com/talent/insights/), candidates with robust Django portfolio projects are 60% more likely to secure interviews for Django-specific roles. Furthermore, project-based learning fosters problem-solving skills, adaptability, and a deeper understanding of the Django web framework’s capabilities.
+**You'll learn:** extending a large app safely with Django signals and per-event plugins.
 
-## Conclusion
+**Study:** [pretix](https://builtwithdjango.com/projects/pretix) ([GitHub](https://github.com/pretix/pretix)). [`src/pretix/base/signals.py`](https://github.com/pretix/pretix/blob/master/src/pretix/base/signals.py) defines `EventPluginSignal`, a signal that only reaches plugins enabled for that event. Then look at a real plugin such as [`banktransfer`](https://github.com/pretix/pretix/tree/master/src/pretix/plugins/banktransfer).
 
-The ten Django project ideas outlined in this report offer a structured pathway for developers to advance from foundational concepts to sophisticated, production-ready applications. By engaging with these Django examples, learners can move beyond tutorials and embrace a hands-on approach that not only enhances technical proficiency but also builds a compelling portfolio for career growth. Platforms like [Built with Django](https://www.rasulkireev.com/builtwithdjango/) provide essential resources, community support, and inspiration, making them an invaluable asset for anyone seeking to master Django and excel in the evolving landscape of web development.
+### 12. A headless e-commerce backend
+
+**Build:** products, variants, carts, checkout and orders, all exposed through an API so any storefront can use them.
+
+**You'll learn:** GraphQL with Django, and webhooks to notify external apps of events.
+
+**Study:** [Saleor](https://builtwithdjango.com/projects/saleor) ([GitHub](https://github.com/saleor/saleor)). The [`saleor/graphql/`](https://github.com/saleor/saleor/tree/main/saleor/graphql) package is organized by domain (`checkout`, `account`, `channel` and so on), built with Graphene. [`saleor/webhook/`](https://github.com/saleor/saleor/tree/main/saleor/webhook) shows how event types and payloads are defined.
+
+### 13. A team chat app
+
+**Build:** channels, messages, unread counts and real-time delivery to many connected clients.
+
+**You'll learn:** the hardest part of chat: delivering events to many clients reliably, without a request per message.
+
+**Study:** [Zulip](https://builtwithdjango.com/projects/zulip) ([GitHub](https://github.com/zulip/zulip)). Zulip runs Django alongside a Tornado server for real-time events. Read their [events system documentation](https://zulip.readthedocs.io/en/latest/subsystems/events-system.html) first, then [`zerver/tornado/event_queue.py`](https://github.com/zulip/zulip/blob/main/zerver/tornado/event_queue.py).
+
+### 14. A feature-flag service
+
+**Build:** flags and remote config per environment, user segments, and an endpoint SDKs can poll cheaply.
+
+**You'll learn:** designing a read-heavy API for SDK clients, separate from your admin API.
+
+**Study:** [Flagsmith](https://builtwithdjango.com/projects/flagsmith) ([GitHub](https://github.com/Flagsmith/flagsmith)). Compare the SDK-facing [`api/environments/sdk/views.py`](https://github.com/Flagsmith/flagsmith/blob/main/api/environments/sdk/views.py) with the management code in [`api/features/`](https://github.com/Flagsmith/flagsmith/tree/main/api/features).
+
+### 15. A self-hosted error tracker
+
+**Build:** an endpoint that receives error events from your apps, groups them into issues and shows stack traces.
+
+**You'll learn:** high-volume ingestion, deduplication and splitting "accept fast" from "process later."
+
+**Study:** [Bugsink](https://builtwithdjango.com/projects/bugsink) ([GitHub](https://github.com/bugsink/bugsink)). It accepts events from Sentry's SDKs, so you can test your version against real clients. Read the [`ingest/`](https://github.com/bugsink/bugsink/tree/main/ingest) app (especially `digestion.py`) and then [`issues/`](https://github.com/bugsink/bugsink/tree/main/issues) for grouping.
+
+### 16. A "source of truth" app for infrastructure
+
+**Build:** a model of real-world things (sites, racks, devices, IP addresses) that other tools query and automate against.
+
+**You'll learn:** deep relational modeling, a REST and GraphQL API on the same data, and safe custom scripts users can run inside your app.
+
+**Study:** [NetBox](https://builtwithdjango.com/projects/netbox) ([GitHub](https://github.com/netbox-community/netbox)). See how [`netbox/extras/scripts.py`](https://github.com/netbox-community/netbox/blob/main/netbox/extras/scripts.py) lets users write and run their own `Script` classes, and how [`netbox/netbox/graphql/`](https://github.com/netbox-community/netbox/tree/main/netbox/netbox/graphql) builds the GraphQL layer with Strawberry.
+
+## Which one should you build?
+
+- **For your first portfolio project:** pick one beginner idea and finish it, including deployment. A small, live project beats a big unfinished one.
+- **To get hired as a backend developer:** build #6 or #7. Background workers and a clean API come up in almost every Django job.
+- **To level up on a team:** pick an advanced project you actually use, read one subsystem and send a small fix upstream. Most of these projects accept contributions.
+
+When your project is live, [submit it to Built with Django](https://builtwithdjango.com/projects/new/) so other developers can learn from it too. And if you're deciding how to build its UI, read our guide to [choosing a Django frontend](https://builtwithdjango.com/blog/7-top-frontend-frameworks-for-seamless-django-integration).
