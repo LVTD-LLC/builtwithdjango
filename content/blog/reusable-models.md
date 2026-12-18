@@ -1,7 +1,7 @@
 ---
 id: 9
 created: '2024-05-22 06:48:45.298332+00:00'
-modified: '2026-12-11T12:00:00+00:00'
+modified: '2026-12-18T09:00:00+00:00'
 title: How I Use Reusable Models in Django
 slug: reusable-models
 status: PB
@@ -118,6 +118,8 @@ admin.site.register(BlogPost, BlogPostAdmin)
 ```
 
 Note: that we are adding fields that are not directly written on the BlogPost model.
+
+If your admin uses the Unfold theme, inherit from `unfold.admin.ModelAdmin` instead of `admin.ModelAdmin`, or this page keeps Django's default form styling. Our [Django Unfold admin setup guide](/blog/django-unfold-admin-setup) covers the app order and User admin changes too.
 
 * Add `core` to `INSTALLED_APPS` in your `settings.py`. Keep the existing user model. If you already migrated a project, don't switch it just for this example; see the [custom-user migration alternatives](/blog/custom-user-model-migration-mid-project-django). 
 * Run `poetry run python manage.py check`, then `poetry run python manage.py makemigrations core` and `poetry run python manage.py migrate`. Inspect the migration: for this example it creates `BlogPost`, including the inherited fields, not a separate `BaseModel` table.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Publish a tested Django Unfold admin setup guide: why listing `unfold` after `django.contrib.admin` leaves the admin empty with 404s, the Python 3.13 requirement since django-unfold 0.111, switching model admins and inlines, and re-registering User and Group with Unfold's forms. Tested on Django 5.2.20 and 6.1.4 with django-unfold 0.112.0. Link it from the reusable models guide.
+
 ## 2026-12-17
 
 - Support provider-neutral external Postgres test runs via `make test-external-db`.
