@@ -1,7 +1,7 @@
 ---
 id: 161
 created: '2026-12-11T12:00:00+00:00'
-modified: '2026-12-11T12:30:00+00:00'
+modified: '2026-12-18T13:00:00+00:00'
 title: 'Django Object-Level Permissions: has_perm, Guardian or Rules'
 slug: django-object-level-permissions
 status: PB
@@ -199,7 +199,7 @@ Four open-source projects in the Built with Django catalog show each approach. W
 
 The pattern follows the product. Baby Buddy's `Child` model has no owner field, so every account on an instance works with the same children's records and "who may edit feedings" is a role question. Healthchecks has teams, so access follows project membership. Paperless-ngx shares individual documents, so it stores grants. NetBox administrators write policies such as "change active sites in the Americas region," which its documentation expresses as a JSON query filter rather than one grant per row.
 
-Paperless-ngx's last branch is a product decision to copy deliberately: a document with no owner is allowed for anyone who passes the model-level check.
+Paperless-ngx's last branch is a product decision to copy deliberately: a document with no owner is allowed for anyone who passes the model-level check. If you're choosing a document system to run rather than reading one, our [comparison of Django document management systems](https://builtwithdjango.com/blog/django-document-management-systems) puts Paperless-ngx next to Mayan EDMS.
 
 ## Which one should you use?
 
