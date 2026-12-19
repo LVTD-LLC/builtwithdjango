@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- Publish a comparison of Django SaaS boilerplates: SaaS Pegasus (open-source and Pro), Cookiecutter Django, Djass and Django-SAAS-Boilerplate, checked from their dependency files and pricing pages, with install results for the two free repositories (Pegasus needs Python 3.14; Django-SAAS-Boilerplate pins the unsupported Django 4.2.11 and Pillow 10.3.0, which has no Python 3.13 wheels), a disclosure that Djass is made by the same company, and a script to re-check the Django pins. Link it from the Cookiecutter Django guide.
+
 ## 2026-12-18
 
 - Publish a comparison of Django document management systems: Paperless-ngx and Mayan EDMS checked from their latest releases (Django pins, Celery worker setup, search, install path, license), why Papermerge is no longer a Django app since 3.3, a pip-install test of Mayan EDMS 4.12.2, and a standard-library script to re-check the dependency pins. Link it from the object-level permissions guide and the Paperless-ngx reading path on the projects page.
