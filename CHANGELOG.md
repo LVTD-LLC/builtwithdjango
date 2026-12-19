@@ -2,6 +2,7 @@
 
 ## 2026-12-19
 
+- Redesign the sponsorship page with dated PostHog and Listmonk figures, current placement screenshots, rates and direct booking inquiries.
 - Publish a comparison of Django SaaS boilerplates: SaaS Pegasus (open-source and Pro), Cookiecutter Django, Djass and Django-SAAS-Boilerplate, checked from their dependency files and pricing pages, with install results for the two free repositories (Pegasus needs Python 3.14; Django-SAAS-Boilerplate pins the unsupported Django 4.2.11 and Pillow 10.3.0, which has no Python 3.13 wheels), a disclosure that Djass is made by the same company, and a script to re-check the Django pins. Link it from the Cookiecutter Django guide.
 
 ## 2026-12-18

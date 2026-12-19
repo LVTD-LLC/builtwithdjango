@@ -7,60 +7,94 @@
 
 {% block content %}
 
-<article class="bw-container bw-reading-width bw-section bw-prose prose lg:prose-lg">
-  <h1 class="bw-heading-lg">Advertise on Built with Django</h1>
+<article class="bw-container">
+  <header class="bw-section grid items-center gap-10 lg:grid-cols-2">
+    <div>
+      <p class="bw-kicker">Sponsor Built with Django</p>
+      <h1 class="bw-heading-lg mt-5">Reach Django developers.</h1>
+      <p class="bw-lede mt-5">Show your product to people exploring Django projects, get into their weekly reading list, or put a role in front of job seekers.</p>
+      <div class="mt-7 flex flex-wrap items-center gap-5">
+        <a class="bw-button bw-button-primary" href="#placements">Compare placements ↓</a>
+        <a class="bw-text-link" href="mailto:rasul@builtwithdjango.com?subject=Built%20with%20Django%20sponsorship">Ask about dates</a>
+      </div>
+    </div>
 
-  <p>Built with Django gets around 5k unique visitors a month, with around 10k pageviews per month. You can check out the stats <a href="https://plausible-v2.cr.lvtd.dev/builtwithdjango.com/" target="_blank">here</a>.</p>
+    <section class="rounded-xl bw-audience p-6 text-white sm:p-9" aria-label="Audience snapshot">
+      <h2 class="text-sm font-bold bw-audience-note">PostHog · Nov 19 – Dec 18, 2026</h2>
+      <dl class="mt-5 grid grid-cols-2 gap-3">
+        <div><dt>Unique visitors</dt><dd class="mt-1 text-4xl font-bold sm:text-5xl">2,688</dd></div>
+        <div><dt>Pageviews</dt><dd class="mt-1 text-4xl font-bold sm:text-5xl">4,530</dd></div>
+      </dl>
+      <svg class="mt-4 w-full bw-audience-note" viewBox="0 0 300 60" role="img" aria-label="Daily pageviews over 30 days, peaking at 580 on November 23">
+        <path stroke="currentColor" stroke-width="7" d="M5 60v-7.3 M15 60v-16.8 M25 60v-10.1 M35 60v-11.6 M45 60v-58 M55 60v-11.6 M65 60v-17.7 M75 60v-13.1 M85 60v-11.1 M95 60v-9.3 M105 60v-8 M115 60v-11.8 M125 60v-7.6 M135 60v-13.5 M145 60v-16.4 M155 60v-11.1 M165 60v-8.9 M175 60v-11.5 M185 60v-47.3 M195 60v-11.9 M205 60v-13 M215 60v-15.5 M225 60v-7.7 M235 60v-12.1 M245 60v-7.3 M255 60v-33.4 M265 60v-14.2 M275 60v-16.2 M285 60v-7.4 M295 60v-11.6"/>
+      </svg>
+      <p class="mt-2 text-sm bw-audience-note">Daily pageviews across the site, not ad impressions.</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 border-t border-white/30 pt-5">
+        <strong class="text-4xl">1,717</strong>
+        <div>Confirmed newsletter subscribers<br><span class="text-sm bw-audience-note">Listmonk · Dec 19, 2026</span></div>
+      </div>
+    </section>
+  </header>
 
-  <section class="isolate overflow-hidden relative px-6 lg:px-8">
-    <h2>Testimonials</h2>
-    <div class="px-6 mx-auto max-w-2xl rounded-lg border border-gray-100 lg:max-w-4xl">
-      <img class="mx-auto h-12" src="{% static 'vendors/images/hovercode.png' %}" width="128" height="128" alt="Hovercode Logo" decoding="async">
-      <figure class="mt-10">
-        <blockquote class="font-semibold text-center text-[var(--bw-ink)] text-xl/8 sm:text-2xl/9">
-          <p>
-            I love Built with Django as a place that highlights awesome Django sites so I decided
-            to try the "Highlighted project" option. I mostly wanted to support the project,
-            but was surprised with how much high quality traffic the promotion drove to Hovercode.
-            I'm now considering some of the other sponsorship opportunities on offer!
-          </p>
-        </blockquote>
-        <figcaption class="mt-10">
-          <img class="mx-auto h-16 w-16 rounded-full" src="{% static 'vendors/images/ramy.jpg' %}" width="400" height="400" alt="Ramy Khuffash" loading="lazy" decoding="async">
-          <div class="flex justify-center items-center mt-4 space-x-3 text-base">
-            <div class="font-semibold text-[var(--bw-ink)]">Ramy Khuffash</div>
-            <svg viewBox="0 0 2 2" width="3" height="3" aria-hidden="true" class="fill-gray-900">
-              <circle cx="1" cy="1" r="1" />
-            </svg>
-            <div class="text-[var(--bw-muted)]">Founder of Hovercode</div>
-          </div>
-        </figcaption>
-      </figure>
+  <section id="placements" class="bw-section bw-section-ruled scroll-mt-20">
+    <div class="bw-section-heading">
+      <h2 class="bw-heading-md">Where you’ll appear</h2>
+      <p class="bw-muted text-sm">December 2026 examples · Prices in USD · Select an image to enlarge</p>
+    </div>
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <section class="bw-surface flex flex-col p-6 sm:p-8">
+        <h3 class="text-2xl font-bold">Featured project</h3>
+        <p class="mt-2 font-bold bw-placement-rate">$100 / month</p>
+        <p class="bw-muted mt-3">Give your Django project a Featured badge and a spot near the top of the homepage and project directory.</p>
+        <a class="bw-text-link self-start" href="mailto:rasul@builtwithdjango.com?subject=Django%20project%20feature">Feature my project →</a>
+        <a class="mt-4 flex flex-1 items-center justify-center rounded-lg bw-placement-preview p-5" href="{% static 'vendors/images/sponsors/project.jpg' %}">
+          <img class="w-64 max-w-full" src="{% static 'vendors/images/sponsors/project.jpg' %}" width="536" height="698" alt="Djass with the Featured badge on the homepage">
+        </a>
+      </section>
+      <section class="bw-surface flex flex-col p-6 sm:p-8">
+        <h3 class="text-2xl font-bold">Newsletter sponsor</h3>
+        <p class="mt-2 font-bold bw-placement-rate">$200 / 4 weekly issues</p>
+        <p class="bw-muted mt-3">Introduce your tool in a short, linked sponsor message before the new projects in Built with Django Weekly.</p>
+        <a class="bw-text-link self-start" href="mailto:rasul@builtwithdjango.com?subject=Django%20newsletter%20sponsorship">Sponsor four issues →</a>
+        <a class="mt-4 flex flex-1 items-center rounded-lg bw-placement-preview p-3" href="{% static 'vendors/images/sponsors/newsletter.jpg' %}">
+          <img class="w-full" src="{% static 'vendors/images/sponsors/newsletter.jpg' %}" width="923" height="525" alt="Djass sponsor block in the December 7–13 issue, sent December 14">
+        </a>
+      </section>
+      <section class="bw-surface flex flex-col p-6 sm:p-8">
+        <h3 class="text-2xl font-bold">Site footer</h3>
+        <p class="mt-2 font-bold bw-placement-rate">$200 / month</p>
+        <p class="bw-muted mt-3">Add your link and a one-line description below the footer on projects, articles and other public pages.</p>
+        <a class="bw-text-link self-start" href="mailto:rasul@builtwithdjango.com?subject=Django%20footer%20sponsorship">Reserve the footer →</a>
+        <a class="mt-4 flex flex-1 items-center rounded-lg bw-placement-preview" href="{% static 'vendors/images/sponsors/footer.jpg' %}">
+          <img class="w-full" src="{% static 'vendors/images/sponsors/footer.jpg' %}" width="960" height="278" loading="lazy" alt="Djass text advertisement below the site footer">
+        </a>
+      </section>
+      <section class="bw-surface flex flex-col p-6 sm:p-8">
+        <h3 class="text-2xl font-bold">Sponsored job</h3>
+        <p class="mt-2 font-bold bw-placement-rate">$200 / month · 4 newsletter issues</p>
+        <p class="bw-muted mt-3">Move your role above standard listings on the job board and share it in the newsletter.</p>
+        <a class="bw-text-link self-start" href="mailto:rasul@builtwithdjango.com?subject=Django%20job%20sponsorship">Promote a role →</a>
+        <figure class="mt-4 flex flex-1 flex-col justify-center rounded-lg bw-placement-preview p-3">
+          <a href="{% static 'vendors/images/sponsors/job.jpg' %}">
+            <img class="w-full" src="{% static 'vendors/images/sponsors/job.jpg' %}" width="1653" height="189" loading="lazy" alt="Standard Backend Software Engineer listing on the job board">
+          </a>
+          <figcaption class="bw-muted mt-3 text-center text-sm">Standard listing shown. Sponsored roles also get a Featured badge.</figcaption>
+        </figure>
+      </section>
     </div>
   </section>
 
-  <p>Here are a few options:</p>
-
-  <h2>1. Highlighted product</h2>
-  <p>Your site will be featured on the <a href="{% url 'home' %}">homepage</a> and on the <a href="{% url 'projects' %}">projects list</a>, which combined 2k - 2.5k unique users per month (images below). Since I just started and not entirely sure what this traffic is worth, I'm offering a whole month for $100.</p>
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 10.26.41.png' %}" width="1292" height="863" alt="Highlighted product example 1" loading="lazy" decoding="async">
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 10.26.05.png' %}" width="1227" height="874" alt="Highlighted product example 2" loading="lazy" decoding="async">
-
-  <h2>2. Ad on the bottom right of the screen</h2>
-  <p>This is displayed on every single page for every single visit. So you will be getting all the eyes that are coming from the site ~10K page views per month. I'm selling this ad spot for $200 per month (below are images for how it looks on desktop and mobile).</p>
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 10.31.35.png' %}" width="2185" height="1278" alt="Ad on desktop" loading="lazy" decoding="async">
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 10.32.49.png' %}" width="369" height="663" alt="Ad on mobile" loading="lazy" decoding="async">
-
-  <h2>3. Sponsor block in the newsletter</h2>
-  <p>~2000 subscribers and the open rate is always >50%, but close to 65% most of the time. I send 4 newsletters a month with 50 clicks on average. This will be $200 for 4 newsletter issues.</p>
-  <img class="mx-auto my-3 max-h-[36rem] w-auto max-w-full rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 11.53.00.png' %}" width="523" height="1111" alt="Newsletter sponsor block example 1" loading="lazy" decoding="async">
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 11.51.36.png' %}" width="763" height="423" alt="Newsletter sponsor block example 2" loading="lazy" decoding="async">
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 11.51.59.png' %}" width="758" height="419" alt="Newsletter sponsor block example 3" loading="lazy" decoding="async">
-
-  <h2>4. Sponsored Job Posting</h2>
-  <p>This is perfect if you are hiring for Django Engineers. Your post will be first and highlighted on the <a href="{% url 'jobs' %}">Job Board</a> and on <a href="https://newsletter.builtwithdjango.com">the newsletter</a>. This will cost $200 for a month (4 newsletter issues).</p>
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/image.png' %}" width="1283" height="764" alt="Sponsored Job Posting example 1" loading="lazy" decoding="async">
-  <img class="my-1 rounded border border-gray-200" src="{% static 'vendors/images/CleanShot 2024-09-19 at 11.57.45.png' %}" width="649" height="232" alt="Sponsored Job Posting example 2" loading="lazy" decoding="async">
+  <figure class="mx-auto max-w-3xl pb-16 text-center">
+    <blockquote class="text-xl font-semibold leading-relaxed sm:text-2xl">“I mostly wanted to support the project, but was surprised with how much high quality traffic the promotion drove to Hovercode.”</blockquote>
+    <figcaption class="mt-5 flex items-center justify-center gap-3">
+      <img class="h-12 w-12 rounded-full" src="{% static 'vendors/images/ramy.jpg' %}" width="48" height="48" loading="lazy" alt="">
+      <span class="text-left"><strong>Ramy Khuffash</strong><br>Founder of Hovercode</span>
+    </figcaption>
+  </figure>
+  <section class="bw-section bw-section-ruled text-center">
+    <h2 class="bw-heading-md">Have a date in mind?</h2>
+    <p class="bw-lede mx-auto mt-4">Email Rasul your URL, preferred placement and start date to check availability.</p>
+    <a class="bw-button bw-button-primary mt-6" href="mailto:rasul@builtwithdjango.com?subject=Built%20with%20Django%20sponsorship">rasul@builtwithdjango.com</a>
+  </section>
 </article>
-
 {% endblock content %}

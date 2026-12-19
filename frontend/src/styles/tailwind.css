@@ -801,6 +801,11 @@
   }
 }
 @layer components {
+  .bw-audience { background: var(--bw-primary-dark); }
+  .bw-audience-note { color: var(--bw-accent); }
+  .bw-placement-preview { background: var(--bw-bg-warm); }
+  .bw-placement-rate { color: var(--bw-primary); }
+
   .bw-sponsor { border-top: 1px solid var(--bw-border); background: var(--bw-bg-warm); padding-block: 1rem; }
   .bw-sponsor-inner, .bw-sponsor-inner p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; font-size: 0.8rem; }
   .bw-sponsor-inner { justify-content: space-between; }
