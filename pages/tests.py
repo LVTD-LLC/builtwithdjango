@@ -235,3 +235,16 @@ class RedesignDiscoveryTests(TestCase):
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, "Reset")
             self.assertContains(response, "noindex,follow")
+
+
+class SponsorshipTests(TestCase):
+    def test_sponsorship_evidence_and_inquiries(self):
+        with patch("webpack_boilerplate.utils.get_as_tags", return_value=[]):
+            response = self.client.get("/advertize")
+        for text in ("PostHog", "Listmonk", "2,688", "4,530", "1,717", "December 2026"):
+            self.assertContains(response, text)
+        for placement in ("project", "newsletter", "footer", "job"):
+            self.assertContains(response, f"mailto:rasul@builtwithdjango.com?subject=Django%20{placement}")
+            self.assertContains(response, f"sponsors/{placement}.jpg")
+        self.assertNotContains(response, "CleanShot")
+        self.assertNotContains(response, "plausible-v2")
