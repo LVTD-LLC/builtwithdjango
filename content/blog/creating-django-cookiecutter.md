@@ -1,7 +1,7 @@
 ---
 id: 4
 created: '2022-05-04 21:41:18.280000+00:00'
-modified: '2026-12-08 09:30:00+00:00'
+modified: '2026-12-19 09:00:00+00:00'
 title: 'Django Cookiecutter: Cookiecutter Django or Your Own Template'
 slug: creating-django-cookiecutter
 status: PB
@@ -29,7 +29,7 @@ Many people searching for "cookiecutter django" want [Cookiecutter Django](https
 
 ## Cookiecutter Django or your own template?
 
-- **Use Cookiecutter Django** when you want a large, opinionated starting point that you will not design yourself: split settings, django-allauth signup with a custom user model, PostgreSQL, and optional Docker, Celery, Sentry, DRF or Django Ninja. You choose those through its [project generation options](https://cookiecutter-django.readthedocs.io/en/latest/1-getting-started/project-generation-options.html) when the project is created.
+- **Use Cookiecutter Django** when you want a large, opinionated starting point that you will not design yourself: split settings, django-allauth signup with a custom user model, PostgreSQL, and optional Docker, Celery, Sentry, DRF or Django Ninja. You choose those through its [project generation options](https://cookiecutter-django.readthedocs.io/en/latest/1-getting-started/project-generation-options.html) when the project is created. It has no Stripe billing or teams; if you need those, see our [Django SaaS boilerplate comparison](https://builtwithdjango.com/blog/django-saas-boilerplates).
 - **Build your own template** when your team keeps recreating the same small layout, you do not want PostgreSQL or a signup system by default, or you want to publish your own conventions. That is what the rest of this guide does.
 
 ### Generate a Cookiecutter Django project
