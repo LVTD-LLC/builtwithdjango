@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- Add a "hidden from directory" flag for developer profiles: hidden profiles drop out of the Django developers directory and sitemap and are marked noindex, while their URLs stay reachable. Hide 13 profiles that advertised exam dumps or unrelated businesses (construction estimating, remodeling, translation, furniture, industrial shredders) instead of a Django developer, with admin actions to hide or restore any profile. Mark developer personal-website links as user-generated (`rel="ugc nofollow noopener"`).
+
 ## 2026-12-19
 
 - Redesign the sponsorship page with dated PostHog and Listmonk figures, current placement screenshots, rates and direct booking inquiries.

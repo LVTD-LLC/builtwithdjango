@@ -6,14 +6,14 @@
 {% block meta %}
     {% if object.user.profile_image %}
       {% with developer_image="https://res.cloudinary.com/built-with-django/"|add:object.user.profile_image %}
-        {% if object.looking_for_a_job %}
+        {% if object.is_listed %}
           {% include "components/seo_meta.html" with title=object.title description=object.description canonical_path=object.get_absolute_url image=developer_image twitter_card="summary" image_alt=object.title %}
         {% else %}
           {% include "components/seo_meta.html" with title=object.title description=object.description canonical_path=object.get_absolute_url image=developer_image twitter_card="summary" robots="noindex,follow" image_alt=object.title %}
         {% endif %}
       {% endwith %}
     {% else %}
-      {% if object.looking_for_a_job %}
+      {% if object.is_listed %}
         {% include "components/seo_meta.html" with title=object.title description=object.description canonical_path=object.get_absolute_url twitter_card="summary" image_alt="Built with Django logo" %}
       {% else %}
         {% include "components/seo_meta.html" with title=object.title description=object.description canonical_path=object.get_absolute_url twitter_card="summary" robots="noindex,follow" image_alt="Built with Django logo" %}
@@ -113,7 +113,7 @@
               </a>
             {% endif %}
             {% if object.user.personal_website %}
-              <a href="{{ object.user.personal_website }}" class="bw-icon-button" aria-label="Personal website">
+              <a href="{{ object.user.personal_website }}" class="bw-icon-button" aria-label="Personal website" rel="ugc nofollow noopener">
                 <i class="las la-link" aria-hidden="true"></i>
               </a>
             {% endif %}
