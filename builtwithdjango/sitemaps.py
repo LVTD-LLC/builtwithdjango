@@ -127,7 +127,7 @@ sitemaps = {
     ),
     "developers": GenericSitemap(
         {
-            "queryset": Developer.objects.filter(looking_for_a_job=True),
+            "queryset": Developer.objects.listed().order_by("pk"),
             "date_field": "modified",
         },
         priority=0.7,

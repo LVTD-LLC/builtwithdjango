@@ -19,7 +19,7 @@ logger = get_builtwithdjango_logger(__name__)
 class DeveloperListView(ListView):
     model = Developer
     template_name = "developers/all_developers.html"
-    queryset = Developer.objects.filter(looking_for_a_job=True)
+    queryset = Developer.objects.listed()
 
 
 class DeveloperUpdateView(UpdateView):
