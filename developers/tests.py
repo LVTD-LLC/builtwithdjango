@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -25,6 +27,10 @@ class DeveloperDirectoryVisibilityTests(TestCase):
         return Developer.objects.create(**defaults)
 
     def setUp(self):
+        # Python CI has no compiled assets; browser/frontend checks cover them.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
         self.listed = self.make_developer("listed", title="Senior Django Developer")
         self.hidden = self.make_developer("examdumps", title="Exam dumps advert", hidden_from_directory=True)
         self.not_looking = self.make_developer("busy", title="Not looking", looking_for_a_job=False)
