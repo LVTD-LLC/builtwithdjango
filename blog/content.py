@@ -126,3 +126,34 @@ def published_posts(post_type=None):
     return [
         post for post in all_posts() if post.status == Post.PUBLISHED and (post_type is None or post.type == post_type)
     ]
+
+
+# Project pages link back to published guides that link to them, starting with the release that added the block.
+GUIDE_LINKS_SINCE = datetime(2026, 12, 21)
+_PROJECT_LINK = re.compile(r"\]\((?:https?://(?:www\.)?builtwithdjango\.com)?/projects/([a-z0-9][a-z0-9_-]*)/?(?:[#?][^)\s]*)?\)")
+
+
+def project_slugs_linked_from(post):
+    return set(_PROJECT_LINK.findall(post.content))
+
+
+_guide_index_cache = {}
+
+
+def project_guide_index():
+    """Map project slugs to published posts that link to them, newest first."""
+    posts = published_posts()
+    # read_post returns the same cached Post objects until a file changes, so their identities key the index.
+    key = tuple(id(post) for post in posts)
+    if key not in _guide_index_cache:
+        index = {}
+        for post in posts:
+            for slug in sorted(project_slugs_linked_from(post)):
+                index.setdefault(slug, []).append(post)
+        _guide_index_cache.clear()
+        _guide_index_cache[key] = index
+    return _guide_index_cache[key]
+
+
+def posts_featuring_project(slug, limit=3):
+    return project_guide_index().get(slug, [])[:limit]

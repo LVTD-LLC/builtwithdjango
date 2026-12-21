@@ -18,6 +18,8 @@ from .filters import ProjectFilter
 from .forms import AddProject, ProjectUpdateViewForm
 from .models import Project, ProjectTitleAlias
 from .querysets import with_like_metadata
+from blog.content import posts_featuring_project
+
 from .reading_paths import reading_path_for
 from .tasks import notify_of_new_project
 
@@ -127,6 +129,7 @@ class ProjectDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["newsletter_form"] = NewsletterSignupForm
         context["source_reading_path"] = reading_path_for(self.object)
+        context["featuring_guides"] = posts_featuring_project(self.object.slug)
         context["project_screenshot_url"] = self.request.build_absolute_uri(static("vendors/images/logo.png"))
 
         try:

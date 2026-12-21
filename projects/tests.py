@@ -298,6 +298,57 @@ class ProjectOwnershipTests(TestCase):
         self.assertEqual(sitemaps["projects"].lastmod(self.project), newer_date)
 
 
+    def test_project_page_links_published_guides_that_feature_it(self):
+        from datetime import datetime, timezone as dt_timezone
+
+        from blog.testing import make_post
+        from builtwithdjango.sitemaps import sitemaps
+
+        self.project.slug = "unfold-admin"
+        self.project.save()
+        make_post(
+            self, slug="unfold-guide", title="Django Unfold Admin Setup", description="Install Unfold safely.",
+            content="Install [Unfold](https://builtwithdjango.com/projects/unfold-admin) first.",
+            created="2026-12-18T09:00:00+00:00",
+        )
+        make_post(
+            self, slug="relative-guide", title="Admin themes", created="2026-12-10T09:00:00+00:00",
+            content="See [the listing](/projects/unfold-admin/#about) and [another](/projects/unfold-admin-extra).",
+        )
+        make_post(self, slug="draft-guide", title="Draft Unfold notes", status="DR",
+                  content="[Unfold](/projects/unfold-admin)")
+        make_post(self, slug="code-mention", title="Unlinked mention",
+                  content="Visit `/projects/unfold-admin` in your browser.")
+
+        response = self.client.get(reverse("project", kwargs={"slug": "unfold-admin"}))
+        self.assertContains(response, "Guides featuring Owner Project")
+        self.assertContains(response, 'href="/blog/unfold-guide"')
+        self.assertContains(response, 'href="/blog/relative-guide"')
+        self.assertContains(response, 'data-analytics-guide-slug="unfold-guide"')
+        self.assertNotContains(response, "Draft Unfold notes")
+        self.assertNotContains(response, "Unlinked mention")
+        content = response.content.decode()
+        self.assertLess(content.index("/blog/unfold-guide"), content.index("/blog/relative-guide"))
+
+        old_date = datetime(2026, 10, 1, tzinfo=dt_timezone.utc)
+        Project.objects.filter(pk=self.project.pk).update(updated_date=old_date)
+        self.project.refresh_from_db()
+        self.assertEqual(sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 21, tzinfo=dt_timezone.utc))
+
+        self.project.slug = "unfold-admin-extra"
+        self.project.save()
+        response = self.client.get(reverse("project", kwargs={"slug": "unfold-admin-extra"}))
+        self.assertContains(response, "Guide featuring Owner Project")
+        self.assertNotContains(response, "/blog/unfold-guide")
+
+    def test_project_page_without_featuring_guides_has_no_guide_block(self):
+        from blog.testing import make_post
+
+        make_post(self, slug="other-guide", content="[Pinry](/projects/pinry)")
+        response = self.client.get(reverse("project", kwargs={"slug": self.project.slug}))
+        self.assertNotContains(response, "featuring Owner Project")
+
+
 class ProjectTestCase(TestCase):
     def setUp(self):
         Project.objects.create(

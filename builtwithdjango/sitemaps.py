@@ -4,7 +4,7 @@ from django.contrib import sitemaps
 from django.contrib.sitemaps import GenericSitemap
 from django.urls import reverse
 
-from blog.content import published_posts
+from blog.content import GUIDE_LINKS_SINCE, posts_featuring_project, published_posts
 from developers.models import Developer
 from jobs.models import Job
 from makers.models import Maker
@@ -92,7 +92,10 @@ class ProjectSitemap(GenericSitemap):
     def lastmod(self, obj):
         modified = super().lastmod(obj)
         if path := reading_path_for(obj):
-            return max(modified, datetime.combine(path["modified"], time.min, tzinfo=modified.tzinfo))
+            modified = max(modified, datetime.combine(path["modified"], time.min, tzinfo=modified.tzinfo))
+        if guides := posts_featuring_project(obj.slug):
+            added = max(max(guide.created for guide in guides), GUIDE_LINKS_SINCE.replace(tzinfo=modified.tzinfo))
+            modified = max(modified, added)
         return modified
 
 

@@ -77,6 +77,25 @@
                  data-analytics-project-slug="{{ object.slug }}">Follow the guided reading path</a>
             </div>
           {% endif %}
+          {% if featuring_guides %}
+            <div class="border-t border-[var(--bw-border)] pt-4">
+              <h2 class="text-lg font-black">{{ featuring_guides|length|pluralize:"Guide,Guides" }} featuring {{ object.title }}</h2>
+              <ul class="mt-2 grid gap-3">
+                {% for guide in featuring_guides %}
+                  <li>
+                    <a class="bw-text-link"
+                       href="{{ guide.get_absolute_url }}"
+                       data-analytics-event="cta clicked"
+                       data-analytics-cta="open featuring guide"
+                       data-analytics-location="project detail"
+                       data-analytics-project-slug="{{ object.slug }}"
+                       data-analytics-guide-slug="{{ guide.slug }}">{{ guide.title }}</a>
+                    <p class="mt-1 text-sm leading-6 bw-muted">{{ guide.description|truncatewords:22 }}</p>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
           {% if object.is_for_sale and object.sale_link %}
             <a class="bw-button bw-button-accent w-full" href="{{ object.sale_link }}" target="_blank" rel="noopener">View sale listing</a>
           {% endif %}

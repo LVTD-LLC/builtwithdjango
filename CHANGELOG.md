@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- Link project pages to the published guides that feature them: a project's page now lists up to three guides whose text links to it (for example, Unfold Admin links to the Unfold setup guide and Mayan EDMS to the document management comparison), and its sitemap date reflects when the guide links appeared.
+
 ## 2026-12-20
 
 - Add a "hidden from directory" flag for developer profiles: hidden profiles drop out of the Django developers directory and sitemap and are marked noindex, while their URLs stay reachable. Hide 13 profiles that advertised exam dumps or unrelated businesses (construction estimating, remodeling, translation, furniture, industrial shredders) instead of a Django developer, with admin actions to hide or restore any profile. Mark developer personal-website links as user-generated (`rel="ugc nofollow noopener"`).
