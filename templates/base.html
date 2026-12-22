@@ -80,7 +80,7 @@
         }
 
         posthog.init('{{ posthog_api_key|escapejs }}', {
-          api_host: '{{ posthog_api_host|escapejs }}',
+          api_host: {% if request.get_host == "builtwithdjango.com" and posthog_api_host == "https://us.i.posthog.com" %}"https://e.builtwithdjango.com"{% else %}'{{ posthog_api_host|escapejs }}'{% endif %},
           ui_host: '{{ posthog_ui_host|escapejs }}',
           defaults: '{{ posthog_js_defaults|escapejs }}',
           autocapture: {
