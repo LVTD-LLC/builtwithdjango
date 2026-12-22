@@ -298,6 +298,35 @@ class ProjectOwnershipTests(TestCase):
         self.assertEqual(sitemaps["projects"].lastmod(self.project), newer_date)
 
 
+    def test_django_examples_link_public_listings_and_their_pinned_source(self):
+        from datetime import datetime, timezone as dt_timezone
+
+        from builtwithdjango.sitemaps import sitemaps
+
+        self.assertNotContains(self.client.get(reverse("projects")), "django-website-examples")
+        self.project.slug = "zulip"
+        self.project.save()
+        old_date = datetime(2026, 10, 1, tzinfo=dt_timezone.utc)
+        Project.objects.filter(pk=self.project.pk).update(updated_date=old_date)
+        self.project.refresh_from_db()
+
+        directory = self.client.get(reverse("projects"))
+        self.assertContains(directory, 'href="#django-website-examples"')
+        self.assertContains(directory, 'data-analytics-cta="open django example"', count=1)
+        self.assertContains(directory, "https://github.com/zulip/zulip/blob/")
+        self.assertNotContains(directory, "Online shops, tickets and events")
+        self.assertNotContains(self.client.get(reverse("projects"), {"q": "Owner"}), "django-website-examples")
+
+        detail = self.client.get(reverse("project", kwargs={"slug": "zulip"}))
+        self.assertContains(detail, "Which Django version does Zulip use?")
+        self.assertContains(detail, 'href="/projects/#django-website-examples"')
+        self.assertEqual(sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 22, tzinfo=dt_timezone.utc))
+
+        self.project.might_be_spam = True
+        self.project.save()
+        self.assertNotContains(self.client.get(reverse("projects")), "django-website-examples")
+        self.assertEqual(sitemaps["projects"].lastmod(self.project), self.project.updated_date)
+
     def test_project_page_links_published_guides_that_feature_it(self):
         from datetime import datetime, timezone as dt_timezone
 

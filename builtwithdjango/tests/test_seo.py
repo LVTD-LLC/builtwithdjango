@@ -121,7 +121,7 @@ class SeoSitemapTests(TestCase):
         self.assertEqual(entries["https://builtwithdjango.com/tools/django-secret/"], "2026-12-17")
         self.assertEqual(entries["https://builtwithdjango.com/tools/format-html/"], "2026-11-06")
         self.assertEqual(entries["https://builtwithdjango.com/"], "2026-11-05")
-        self.assertEqual(entries["https://builtwithdjango.com/projects/"], "2026-12-12")
+        self.assertEqual(entries["https://builtwithdjango.com/projects/"], "2026-12-22")
 
     def test_sitemap_excludes_submission_form_without_changing_login_redirect(self):
         Site.objects.update_or_create(pk=1, defaults={"domain": "builtwithdjango.com", "name": "Built with Django"})
@@ -286,7 +286,7 @@ class SeoPageRenderTests(TestCase):
         self.assertIn(f"<title>{title}</title>", html)
         self.assertIn("Websites and apps built with Django.", html)
         self.assertIn('"name": "Websites and Apps Built with Django"', html)
-        self.assertIn('"dateModified": "2026-12-12"', html)
+        self.assertIn('"dateModified": "2026-12-22"', html)
 
     def test_developer_directory_targets_hiring_and_job_board_links_to_it(self):
         response = self.client.get(reverse("developers"))

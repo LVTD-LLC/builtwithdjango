@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- Add a "Popular websites and apps built with Django" section to the project directory: 24 sites and apps with public source code, grouped by type (team chat, online shops, publishing, monitoring, maps and more), each with the Django version from its own dependency file and a link to that file. The same version and source link appear on those 24 project pages.
+
 ## 2026-12-21
 
 - Link project pages to the published guides that feature them: a project's page now lists up to three guides whose text links to it (for example, Unfold Admin links to the Unfold setup guide and Mayan EDMS to the document management comparison), and its sitemap date reflects when the guide links appeared.

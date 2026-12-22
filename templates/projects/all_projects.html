@@ -21,6 +21,7 @@
       {% if request.GET %}<a class="bw-text-link" href="{% url 'projects' %}">Reset</a>{% endif %}
     </form>
     <p class="mt-4 text-sm bw-muted">
+      {% if example_groups %}Looking for well-known sites? <a class="bw-text-link" href="#django-website-examples">See Django website examples by type</a>.{% endif %}
       Want code you can study?
       {% if not request.GET %}<a class="bw-text-link" href="#source-reading-paths">Start with a guided code-reading path</a>,{% endif %}
       <a class="bw-text-link" href="{% url 'projects' %}{% querystring is_open_source="true" page=None %}" data-analytics-event="cta clicked" data-analytics-cta="browse open source" data-analytics-location="project directory">{% if request.GET.q %}Show open-source matches{% else %}Browse open-source Django projects{% endif %}</a>
@@ -69,6 +70,29 @@
           {% endif %}
         </div>
       </nav>
+    {% endif %}
+    {% if example_groups %}
+      <section class="mt-14" aria-labelledby="django-website-examples">
+        <h2 id="django-website-examples" class="scroll-mt-28 text-2xl font-black">Popular websites and apps built with Django</h2>
+        <p class="mt-3 max-w-3xl bw-muted">These projects publish their source code, so you can check that they use Django. The version next to each name comes from the project's own dependency file, read on {{ examples_checked_on|date:"F j, Y" }}. Follow the version to see the file.</p>
+        <div class="mt-5 grid gap-5 md:grid-cols-2">
+          {% for group, examples in example_groups %}
+            <div class="bw-surface p-5">
+              <h3 class="text-xl font-black">{{ group }}</h3>
+              <ul class="mt-4 grid gap-3">
+                {% for example in examples %}
+                  <li>
+                    <a class="bw-text-link" href="{% url 'project' example.slug %}" data-analytics-event="cta clicked" data-analytics-cta="open django example" data-analytics-location="project directory examples" data-analytics-project-slug="{{ example.slug }}">{{ example.name }}</a>
+                    <span class="text-sm bw-muted">(<a class="underline" href="{{ example.source_url }}" aria-label="Django {{ example.django }} in {{ example.name }}'s dependency file">Django {{ example.django }}</a>)</span>
+                    <p class="mt-1 text-sm leading-6 bw-muted">{{ example.summary }}</p>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="mt-4 max-w-3xl text-sm bw-muted">Versions describe the source code on each project's main branch. A hosted site may run a different release.</p>
+      </section>
     {% endif %}
     {% if not request.GET %}
       <section class="mt-10 max-w-3xl" aria-labelledby="learn-from-projects">
@@ -145,7 +169,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Websites and Apps Built with Django",
-    "dateModified": "2026-12-12",
+    "dateModified": "2026-12-22",
     "description": "Browse websites and apps built with Django: SaaS products, tools, side projects and open-source codebases.",
     "thumbnailUrl": "{% absolute_url '/static/vendors/images/logo.png' %}",
     "url": "{% canonical_url '/projects/' %}",
