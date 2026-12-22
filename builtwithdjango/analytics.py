@@ -25,11 +25,14 @@ _MAX_HEADER_LENGTH = 1000
 
 
 def posthog_template_context(request):
+    host = getattr(settings, "POSTHOG_HOST", "https://us.i.posthog.com")
+    if host == "https://us.i.posthog.com" and request.get_host() == "builtwithdjango.com":
+        host = "https://e.builtwithdjango.com"
     return {
         "app_environment": getattr(settings, "ENVIRONMENT", ""),
         "posthog_enabled": getattr(settings, "POSTHOG_ENABLED", False),
         "posthog_api_key": getattr(settings, "POSTHOG_API_KEY", ""),
-        "posthog_api_host": getattr(settings, "POSTHOG_HOST", "https://us.i.posthog.com"),
+        "posthog_api_host": host,
         "posthog_ui_host": getattr(settings, "POSTHOG_UI_HOST", "https://us.posthog.com"),
         "posthog_js_defaults": getattr(settings, "POSTHOG_JS_DEFAULTS", "2026-01-30"),
         "posthog_environment": getattr(settings, "ENVIRONMENT", ""),
