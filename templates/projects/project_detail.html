@@ -77,6 +77,18 @@
                  data-analytics-project-slug="{{ object.slug }}">Follow the guided reading path</a>
             </div>
           {% endif %}
+          {% if django_example %}
+            <div class="border-t border-[var(--bw-border)] pt-4">
+              <h2 class="text-lg font-black">Which Django version does {{ django_example.name }} use?</h2>
+              <p class="mt-2 text-sm leading-6 bw-muted">Its main branch required Django {{ django_example.django }} on {{ examples_checked_on|date:"F j, Y" }}, according to <a class="bw-text-link" href="{{ django_example.source_url }}">{{ django_example.path }}</a>. A hosted site may run a different release.</p>
+              <a class="bw-text-link mt-3 inline-block"
+                 href="{% url 'projects' %}#django-website-examples"
+                 data-analytics-event="cta clicked"
+                 data-analytics-cta="browse django examples"
+                 data-analytics-location="project detail"
+                 data-analytics-project-slug="{{ object.slug }}">More websites built with Django</a>
+            </div>
+          {% endif %}
           {% if featuring_guides %}
             <div class="border-t border-[var(--bw-border)] pt-4">
               <h2 class="text-lg font-black">{{ featuring_guides|length|pluralize:"Guide,Guides" }} featuring {{ object.title }}</h2>

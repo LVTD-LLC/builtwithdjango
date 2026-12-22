@@ -20,6 +20,7 @@ from .models import Project, ProjectTitleAlias
 from .querysets import with_like_metadata
 from blog.content import posts_featuring_project
 
+from .django_examples import CHECKED_ON, EXAMPLES, example_for, listed_example_groups
 from .reading_paths import reading_path_for
 from .tasks import notify_of_new_project
 
@@ -57,6 +58,16 @@ class ProjectListView(FilterView):
 
         query_params = self.request.GET.copy()
         query_params.pop("page", None)
+        if not self.request.GET:
+            context["example_groups"] = listed_example_groups(
+                set(
+                    Project.objects.filter(
+                        slug__in=EXAMPLES, published=True, active=True, might_be_spam=False
+                    ).values_list("slug", flat=True)
+                )
+            )
+            context["examples_checked_on"] = CHECKED_ON
+
         if query_params:
             context["robots"] = "noindex,follow"
         elif context.get("page_obj") and context["page_obj"].number > 1:
@@ -129,6 +140,8 @@ class ProjectDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["newsletter_form"] = NewsletterSignupForm
         context["source_reading_path"] = reading_path_for(self.object)
+        context["django_example"] = example_for(self.object)
+        context["examples_checked_on"] = CHECKED_ON
         context["featuring_guides"] = posts_featuring_project(self.object.slug)
         context["project_screenshot_url"] = self.request.build_absolute_uri(static("vendors/images/logo.png"))
 

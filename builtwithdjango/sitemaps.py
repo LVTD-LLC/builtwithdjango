@@ -9,6 +9,7 @@ from developers.models import Developer
 from jobs.models import Job
 from makers.models import Maker
 from podcast.models import Episode
+from projects.django_examples import CHECKED_ON, example_for
 from projects.models import Project
 from projects.reading_paths import reading_path_for
 
@@ -25,7 +26,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "home": date(2026, 11, 5),
             "blog": date(2026, 10, 19),
             "generate_django_secret_page": date(2026, 12, 17),
-            "projects": date(2026, 12, 12),
+            "projects": date(2026, 12, 22),
             "developers": date(2026, 12, 13),
             "jobs": date(2026, 12, 13),
             "format_html_view": date(2026, 11, 6),
@@ -93,6 +94,8 @@ class ProjectSitemap(GenericSitemap):
         modified = super().lastmod(obj)
         if path := reading_path_for(obj):
             modified = max(modified, datetime.combine(path["modified"], time.min, tzinfo=modified.tzinfo))
+        if example_for(obj):
+            modified = max(modified, datetime.combine(CHECKED_ON, time.min, tzinfo=modified.tzinfo))
         if guides := posts_featuring_project(obj.slug):
             added = max(max(guide.created for guide in guides), GUIDE_LINKS_SINCE.replace(tzinfo=modified.tzinfo))
             modified = max(modified, added)
