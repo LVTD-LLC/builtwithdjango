@@ -171,17 +171,18 @@
       "content/blog/custom-user-model-migration-mid-project-django.md"
     ],
     "must_match": [
-      "Keep your migrations",
+      "keeps every existing migration",
       "OneToOneField",
       "restored copy",
-      "fresh installation"
+      "old_type.update\\(app_label=",
+      "Take a backup",
+      "Create an empty database and run `migrate` there"
     ],
     "must_not_match": [
       "TRUNCATE TABLE",
       "DELETE FROM django_migrations",
-      "migrate --fake",
-      "-delete",
-      "db_table ="
+      "migrate --fake(?! users 0001` fails)",
+      "-delete"
     ]
   },
   {

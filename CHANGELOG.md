@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Rewrite the custom user model guide with a tested way to switch an existing project from `auth.User` to `users.User` in place: a model that keeps the `auth_user` table, a management command that moves the content type and records the first migration, checks, deploy order and rollback. The article's code was run on Django 5.2.20 and 6.1.4 with SQLite and PostgreSQL. The profile model alternative stays.
+
 ## 2026-12-22
 
 - Add a "Popular websites and apps built with Django" section to the project directory: 24 sites and apps with public source code, grouped by type (team chat, online shops, publishing, monitoring, maps and more), each with the Django version from its own dependency file and a link to that file. The same version and source link appear on those 24 project pages.
