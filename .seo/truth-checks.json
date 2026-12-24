@@ -314,5 +314,18 @@
     "must_not_match": [
       "python manage.py startapp mcp_server\n```"
     ]
+  },
+  {
+    "claim": "Tailwind 4 guide keeps the source CSS outside static directories and builds before collectstatic",
+    "paths": [
+      "content/blog/django-tailwind-css-setup.md"
+    ],
+    "must_match": [
+      "TAILWIND_CLI_SRC_CSS = \"styles/main.css\"",
+      "python manage.py tailwind build\\npython manage.py collectstatic"
+    ],
+    "must_not_match": [
+      "TAILWIND_CLI_SRC_CSS = \"assets/"
+    ]
   }
 ]

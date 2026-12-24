@@ -1,7 +1,7 @@
 ---
 id: 7
 created: '2022-10-03 16:27:45.268000+00:00'
-modified: '2026-11-19 08:48:00+00:00'
+modified: '2026-12-24 09:00:00+00:00'
 title: Styling django-allauth Authentication Pages
 slug: styling-authentication-pages
 status: PB
@@ -35,7 +35,7 @@ Django-allauth supplies the signup view, validation and account flow. You can ch
 
 This walkthrough overrides one signup template, renders the configured fields and styles their errors with ordinary CSS. It was checked with Python 3.11, Django 5.2.18 and django-allauth 65.19.7, using username, email and two password fields. It is a local password-signup example, not a complete theme for social login, passkeys or MFA.
 
-Start with the [working account setup](/blog/user-authentication). The older [basic-django example PR](https://github.com/builtwithdjango/basic-django/pull/1/files) records the original 2022 design; it is not the current dependency baseline. If your CSS is already built with Tailwind, keep that pipeline: the markup below does not require another CSS package.
+Start with the [working account setup](/blog/user-authentication). The older [basic-django example PR](https://github.com/builtwithdjango/basic-django/pull/1/files) records the original 2022 design; it is not the current dependency baseline. If your CSS is already built with Tailwind, keep that pipeline: the markup below does not require another CSS package. To add Tailwind first, follow the [Django Tailwind CSS setup guide](/blog/django-tailwind-css-setup).
 
 ## Make sure Django finds your template
 
