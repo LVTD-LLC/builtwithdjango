@@ -1,7 +1,7 @@
 ---
 id: 6
 created: '2022-06-24 21:40:59.227000+00:00'
-modified: '2026-11-02 08:45:00+00:00'
+modified: '2026-12-24 09:00:00+00:00'
 title: How to set up Webpack and TailwindCSS in a Django Project
 slug: set-up-webpack-and-tailwind
 status: PB
@@ -27,7 +27,7 @@ author: 1
 ---
 Webpack builds the JavaScript and CSS; Django loads those bundles through a manifest. This walkthrough keeps those two jobs separate and uses **Tailwind CSS 3**, matching the configuration below.
 
-The original `tailwindcss@latest` command now installs Tailwind 4, which cannot use the old `tailwindcss` PostCSS plugin or `tailwindcss/nesting` path. Do not mix the two setups. For a new Tailwind 4 project, follow the boilerplate's [Tailwind 4 setup](https://python-webpack-boilerplate.readthedocs.io/en/latest/setup_with_django/) instead; this is not a v4 migration guide.
+The original `tailwindcss@latest` command now installs Tailwind 4, which cannot use the old `tailwindcss` PostCSS plugin or `tailwindcss/nesting` path. Do not mix the two setups. For a new Tailwind 4 project without Node.js, use our [Django Tailwind CSS setup guide](/blog/django-tailwind-css-setup). To keep Webpack with Tailwind 4, follow the boilerplate's [Tailwind 4 setup](https://python-webpack-boilerplate.readthedocs.io/en/latest/setup_with_django/) instead; this is not a v4 migration guide.
 
 ## Before you start
 

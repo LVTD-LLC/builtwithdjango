@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Publish a tested guide to adding Tailwind CSS 4 to Django without Node.js: setup with django-tailwind-cli, why classes go missing, the two `collectstatic` errors that appear with hashed static files, and how django-tailwind-cli, django-tailwind and the plain Tailwind CLI differ. Tested on Django 5.2.20 and 6.1.4. Link it from the Webpack and django-allauth styling guides.
+
 - Turn `/llms.txt` into instructions for AI agents: how to search projects and guides by URL with the accepted filter values, what a project page contains, where jobs and developers are, that featured and sponsored entries are not editorial rankings, and that submitting needs a signed-in person. It no longer lists every guide as a link.
 
 - Publish `/llms.txt`, a plain-text map of the site for AI assistants: what the directory is, how many projects it lists, the project, maker and developer pages, every published guide with its update date, jobs, the two tools, the RSS feeds and the pages for contributing. Guides and the project count are read from the same sources as the sitemap, so new guides appear without an edit. The footer links to it.
