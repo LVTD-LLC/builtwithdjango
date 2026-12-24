@@ -90,9 +90,8 @@ class LlmsTxtTests(TestCase):
         self.assertIn("max-age=3600", response["Cache-Control"])
         return response.content.decode()
 
-    def test_follows_the_llms_txt_layout_with_absolute_links(self):
+    def test_teaches_agents_how_to_use_the_site_before_any_link_section(self):
         make_post(self, title="Deploy Django", slug="deploy-django", description="How to deploy")
-        make_post(self, title="Hidden draft", slug="hidden-draft", status="DR")
         Project.objects.create(title="Shown", url="https://shown.example.com", published=True, active=True)
         Project.objects.create(title="Unpublished", url="https://unpublished.example.com", published=False)
 
@@ -101,14 +100,17 @@ class LlmsTxtTests(TestCase):
         self.assertTrue(text.startswith("# Built with Django\n\n> A directory of websites and apps"))
         self.assertEqual(sum(line.startswith("# ") for line in text.splitlines()), 1)
         self.assertIn("The directory lists 1 project. ", text)
+        self.assertLess(text.index("How to use it as an agent:"), text.index("\n## "))
         headings = [line[3:] for line in text.splitlines() if line.startswith("## ")]
-        self.assertEqual(headings, ["Directory", "Guides", "Jobs", "Tools", "Feeds", "Optional"])
-        self.assertIn(
-            "- [Deploy Django](https://builtwithdjango.com/blog/deploy-django): How to deploy. Updated ", text
-        )
-        self.assertNotIn("hidden-draft", text)
-        # After the summary, every line is a heading or one link with an absolute URL.
-        body = text[text.index("## Directory") :]
+        self.assertEqual(headings, ["Pages", "Tools", "Feeds", "Optional"])
+        self.assertIn("Request `https://builtwithdjango.com/projects/?q=...` and read the HTML", text)
+        self.assertIn("`https://builtwithdjango.com/projects/{slug}`", text)
+        self.assertIn("`type` (`TUTORIAL`, `ARTICLE`, `UPDATE`, `INTERVIEW`)", text)
+        # It lists no projects or guides.
+        self.assertNotIn("deploy-django", text)
+        self.assertNotIn("/projects/shown", text)
+        # Under a heading, every line is one link with an absolute URL.
+        body = text[text.index("## Pages") :]
         for line in filter(None, body.splitlines()):
             if not line.startswith("## "):
                 self.assertRegex(line, r"^- \[[^\]]+\]\(https://[^)\s]+\)(: .+)?$")
@@ -317,6 +319,34 @@ class SeoPageRenderTests(TestCase):
             email="page-author@example.com",
             password="test-pass",
         )
+
+    def test_llms_txt_documents_filters_the_directory_honours(self):
+        Project.objects.create(
+            title="Open Tool",
+            url="https://open.example.com",
+            short_description="A scheduler",
+            published=True,
+            active=True,
+            is_open_source=True,
+        )
+        Project.objects.create(
+            title="Closed Shop", url="https://closed.example.com", published=True, active=True, is_open_source=False
+        )
+        make_post(self, title="Deploy Django", slug="deploy-django", type="TUTORIAL")
+        make_post(self, id=2, title="Release notes", slug="release-notes", type="UPDATE")
+
+        def found(path, names):
+            html = self.client.get(path).content.decode()
+            return [name for name in names if name in html]
+
+        projects = ["Open Tool", "Closed Shop"]
+        self.assertEqual(found("/projects/?q=scheduler", projects), ["Open Tool"])
+        self.assertEqual(found("/projects/?is_open_source=true", projects), ["Open Tool"])
+        self.assertEqual(found("/projects/?is_open_source=false", projects), ["Closed Shop"])
+        self.assertEqual(found("/projects/?order_by=like", projects), projects)
+        posts = ["Deploy Django", "Release notes"]
+        self.assertEqual(found("/blog/?type=UPDATE", posts), ["Release notes"])
+        self.assertEqual(found("/blog/?q=deploy", posts), ["Deploy Django"])
 
     def test_the_footer_links_to_llms_txt(self):
         for name in ("home", "projects", "terms-of-service"):
