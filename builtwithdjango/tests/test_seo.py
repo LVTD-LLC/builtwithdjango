@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 from datetime import timedelta
 from pathlib import Path
@@ -78,6 +79,47 @@ class SeoTemplateTagTests(SimpleTestCase):
         self.assertIn("Allow: /", robots_txt)
         self.assertIn("Disallow: /users/", robots_txt)
         self.assertIn("Sitemap: https://builtwithdjango.com/sitemap.xml", robots_txt)
+
+
+@override_settings(SITE_URL="https://builtwithdjango.com")
+class LlmsTxtTests(TestCase):
+    def get(self):
+        response = self.client.get("/llms.txt")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain; charset=utf-8")
+        self.assertIn("max-age=3600", response["Cache-Control"])
+        return response.content.decode()
+
+    def test_follows_the_llms_txt_layout_with_absolute_links(self):
+        make_post(self, title="Deploy Django", slug="deploy-django", description="How to deploy")
+        make_post(self, title="Hidden draft", slug="hidden-draft", status="DR")
+        Project.objects.create(title="Shown", url="https://shown.example.com", published=True, active=True)
+        Project.objects.create(title="Unpublished", url="https://unpublished.example.com", published=False)
+
+        text = self.get()
+
+        self.assertTrue(text.startswith("# Built with Django\n\n> A directory of websites and apps"))
+        self.assertEqual(sum(line.startswith("# ") for line in text.splitlines()), 1)
+        self.assertIn("The directory lists 1 project. ", text)
+        headings = [line[3:] for line in text.splitlines() if line.startswith("## ")]
+        self.assertEqual(headings, ["Directory", "Guides", "Jobs", "Tools", "Feeds", "Optional"])
+        self.assertIn(
+            "- [Deploy Django](https://builtwithdjango.com/blog/deploy-django): How to deploy. Updated ", text
+        )
+        self.assertNotIn("hidden-draft", text)
+        # After the summary, every line is a heading or one link with an absolute URL.
+        body = text[text.index("## Directory") :]
+        for line in filter(None, body.splitlines()):
+            if not line.startswith("## "):
+                self.assertRegex(line, r"^- \[[^\]]+\]\(https://[^)\s]+\)(: .+)?$")
+        for path in ("/projects/", "/jobs/", "/blog/", "/blog/feed/rss", "/jobs/feed/rss", "/sitemap.xml", "/terms/"):
+            self.assertIn(f"](https://builtwithdjango.com{path})", text)
+
+    def test_every_linked_page_on_the_site_resolves(self):
+        text = self.get()
+        for path in re.findall(r"\]\(https://builtwithdjango\.com([^)]*)\)", text):
+            with self.subTest(path=path):
+                resolve(path)
 
 
 class PublishedLinkRedirectTests(SimpleTestCase):
@@ -276,6 +318,11 @@ class SeoPageRenderTests(TestCase):
             password="test-pass",
         )
 
+    def test_the_footer_links_to_llms_txt(self):
+        for name in ("home", "projects", "terms-of-service"):
+            with self.subTest(name=name):
+                self.assertContains(self.client.get(reverse(name)), '<a href="/llms.txt">llms.txt</a>')
+
     def test_project_directory_targets_websites_built_with_django(self):
         response = self.client.get(reverse("projects"))
 
@@ -335,7 +382,8 @@ class SeoPageRenderTests(TestCase):
         self.assertRedirects(self.client.get(reverse("articles")), blog_index, status_code=301)
         self.assertRedirects(
             self.client.get(reverse("articles") + "?utm_source=legacy"),
-            blog_index + "?utm_source=legacy", status_code=301,
+            blog_index + "?utm_source=legacy",
+            status_code=301,
         )
 
     def test_blog_post_detail_renders_article_metadata(self):

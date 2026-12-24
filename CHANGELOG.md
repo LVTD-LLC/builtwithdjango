@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Publish `/llms.txt`, a plain-text map of the site for AI assistants: what the directory is, how many projects it lists, the project, maker and developer pages, every published guide with its update date, jobs, the two tools, the RSS feeds and the pages for contributing. Guides and the project count are read from the same sources as the sitemap, so new guides appear without an edit. The footer links to it.
+
 ## 2026-12-23
 
 - Rewrite the custom user model guide with a tested way to switch an existing project from `auth.User` to `users.User` in place: a model that keeps the `auth_user` table, a management command that moves the content type and records the first migration, checks, deploy order and rollback. The article's code was run on Django 5.2.20 and 6.1.4 with SQLite and PostgreSQL. The profile model alternative stays.
