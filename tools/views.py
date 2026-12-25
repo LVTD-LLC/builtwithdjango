@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from django.views.generic import TemplateView
 from builtwithdjango.analytics import capture
 from builtwithdjango.utils import get_builtwithdjango_logger
 from newsletter.views import NewsletterSignupForm
+from tools.password_hashing import CHECKED_ON, GENERATOR_VERSIONS, PBKDF2_ITERATIONS
 
 logger = get_builtwithdjango_logger(__name__)
 
@@ -30,6 +32,21 @@ def generate_django_secret(request):
     secret_key = get_random_secret_key()
     capture(request, "django secret generated server")
     return JsonResponse({"secret_key": secret_key})
+
+
+class PasswordHashView(TemplateView):
+    """Static page: hashing happens in the browser, so no view receives a password."""
+
+    template_name = "tools/password_hash.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["newsletter_form"] = NewsletterSignupForm
+        context["iteration_defaults"] = PBKDF2_ITERATIONS
+        context["iteration_defaults_json"] = json.dumps(PBKDF2_ITERATIONS)
+        context["generator_versions"] = [row for row in PBKDF2_ITERATIONS if row[0] in GENERATOR_VERSIONS]
+        context["checked_on"] = CHECKED_ON
+        return context
 
 
 class FormatHTMLView(TemplateView):
