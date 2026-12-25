@@ -37,7 +37,7 @@ We checked all four on **December 19, 2026**. We read each project's dependency 
 | API | Django REST Framework | DRF or Django Ninja (optional) | Django Ninja | DRF Simple JWT |
 | Latest activity | Version 2026.11.1, Nov 26, 2026 | Release 2026.12.14 | Updated December 2026 | Last commit Oct 26, 2024 |
 
-Prices are as listed on each project's site on December 19, 2026.
+Prices are as listed on each project's site on December 19, 2026. If background jobs decide it for you, see [which task queues 24 open-source Django projects use](https://builtwithdjango.com/blog/django-task-queues).
 
 ## SaaS Pegasus: billing and teams already built
 

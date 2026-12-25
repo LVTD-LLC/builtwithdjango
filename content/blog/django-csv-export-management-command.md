@@ -22,7 +22,7 @@ If another process depends on a CSV at a fixed path, **write the new export besi
 
 A scheduled command fits when one producer owns the file and a downstream program knows where to find it. But if a person expects “export what I’m looking at,” a nightly file can give them the wrong rows even when the job succeeds. [InvenTree](/projects/inventree), for example, [applies the table’s filters, search and sort order to its export](https://docs.inventree.org/en/1.6.x/concepts/data_export/). That’s a different contract from “every product, ordered by SKU.”
 
-If users request individual reports that take time to prepare, consider a third design. [pretix](/projects/pretix) separates [starting an export from downloading the result](https://docs.pretix.eu/dev/api/resources/exporters.html). Two people can ask for different reports without agreeing on what `products.csv` means. The command below is for a shared local snapshot, not an implementation of either project’s exporter.
+If users request individual reports that take time to prepare, consider a third design. [pretix](/projects/pretix) separates [starting an export from downloading the result](https://docs.pretix.eu/dev/api/resources/exporters.html). Two people can ask for different reports without agreeing on what `products.csv` means. The command below is for a shared local snapshot, not an implementation of either project’s exporter. If you need that third design, see [which task queues 24 Django projects use](/blog/django-task-queues).
 
 ## Write the CSV without touching the published path
 

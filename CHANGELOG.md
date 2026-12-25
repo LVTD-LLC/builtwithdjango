@@ -2,6 +2,8 @@
 
 ## 2026-12-25
 
+- Publish a guide to the task queues 24 open-source Django projects use, read from their source: 14 on Celery, 10 on RQ, Django Q2, Huey, their own systems, cron or threads, and none on Django's Tasks framework in their own code. It includes a tested database job runner, a Celery eager-mode bug reproduced against a real worker, and a script to check any repository. Link it from the SaaS boilerplate comparison and the CSV export guide.
+
 - Add a Django password hash generator and checker at `/tools/django-password-hash/`. It makes the `pbkdf2_sha256` value Django stores, checks a password against an existing hash and shows which Django version uses that iteration count. Hashing runs in the browser and passwords are not sent to the server or to analytics. The page also lists default iterations from Django 1.11 to 6.1 and explains why logins fail after a manual password change. The homepage, blog, footer, `/llms.txt`, sitemap and secret key page link to it.
 
 ## 2026-12-24
