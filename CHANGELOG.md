@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+
+- Add a Django password hash generator and checker at `/tools/django-password-hash/`. It makes the `pbkdf2_sha256` value Django stores, checks a password against an existing hash and shows which Django version uses that iteration count. Hashing runs in the browser and passwords are not sent to the server or to analytics. The page also lists default iterations from Django 1.11 to 6.1 and explains why logins fail after a manual password change. The homepage, blog, footer, `/llms.txt`, sitemap and secret key page link to it.
+
 ## 2026-12-24
 
 - Publish a tested guide to adding Tailwind CSS 4 to Django without Node.js: setup with django-tailwind-cli, why classes go missing, the two `collectstatic` errors that appear with hashed static files, and how django-tailwind-cli, django-tailwind and the plain Tailwind CLI differ. Tested on Django 5.2.20 and 6.1.4. Link it from the Webpack and django-allauth styling guides.

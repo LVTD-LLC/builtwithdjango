@@ -34,10 +34,14 @@
   <div class="bw-container">
     <h2 id="blog-tools-heading" class="bw-heading-md">Put the guides to work</h2>
     <p class="bw-muted mt-3">Setting up a project or tidying a template? These free tools need no account.</p>
-    <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <div class="mt-8 grid gap-8 md:grid-cols-3">
       <div>
         <h3 class="text-xl font-bold"><a href="{% url 'generate_django_secret_page' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open secret key generator" data-analytics-location="blog tools">Generate a Django secret key</a></h3>
         <p class="bw-muted mt-3">Create a key for a new project, or use the local-generation instructions. Learn how to load it in <a href="/blog/env-vars" class="bw-text-link">Django with environment variables</a>.</p>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold"><a href="{% url 'django_password_hash' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open password hash generator" data-analytics-location="blog tools">Generate a Django password hash</a></h3>
+        <p class="bw-muted mt-3">Make or check the value Django stores for a password. It runs in your browser.</p>
       </div>
       <div>
         <h3 class="text-xl font-bold"><a href="{% url 'format_html_view' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open template formatter" data-analytics-location="blog tools">Format a Django template</a></h3>

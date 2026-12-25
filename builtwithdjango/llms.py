@@ -82,6 +82,11 @@ def render_llms_txt(base):
             "generate_django_secret_page",
             "generates a random 50-character Django secret key",
         ),
+        link(
+            "Django password hash generator",
+            "django_password_hash",
+            "makes and checks pbkdf2_sha256 password hashes in the browser, with default iterations by Django version",
+        ),
         link("Django template formatter", "format_html_view", "formats Django HTML templates"),
         "",
         "## Feeds",

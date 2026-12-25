@@ -138,7 +138,7 @@ class RedesignDiscoveryTests(TestCase):
         footer = html.split("<footer", 1)[1].split("</footer>", 1)[0]
         self.assertNotContains(response, "Hidden spam")
         self.assertIn('href="/jobs/"', header)
-        for path in ("/tools/django-secret/", "/tools/format-html/", "/podcast/"):
+        for path in ("/tools/django-secret/", "/tools/django-password-hash/", "/tools/format-html/", "/podcast/"):
             self.assertNotIn('href="' + path + '"', header)
             self.assertIn('href="' + path + '"', footer)
         self.assertNotContains(response, "Django teams are hiring")

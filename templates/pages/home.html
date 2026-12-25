@@ -30,11 +30,15 @@
 <section class="bw-section bw-section-ruled" aria-labelledby="home-tools-heading">
   <div class="bw-container">
     <h2 id="home-tools-heading" class="bw-heading-md">Tools for your next Django project</h2>
-    <p class="bw-muted mt-3">Two free utilities for the code you’re working on. No account needed.</p>
-    <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <p class="bw-muted mt-3">Three free utilities for the code you’re working on. No account needed.</p>
+    <div class="mt-8 grid gap-8 md:grid-cols-3">
       <div>
         <h3 class="text-xl font-bold"><a href="{% url 'generate_django_secret_page' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open secret key generator" data-analytics-location="homepage tools">Django secret key generator</a></h3>
         <p class="bw-muted mt-3">Generate a key for a new project, or follow the local-generation, environment-variable, and rotation instructions.</p>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold"><a href="{% url 'django_password_hash' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open password hash generator" data-analytics-location="homepage tools">Django password hash generator</a></h3>
+        <p class="bw-muted mt-3">Make a <code>pbkdf2_sha256</code> hash for a fixture, or check why a login does not match. It runs in your browser.</p>
       </div>
       <div>
         <h3 class="text-xl font-bold"><a href="{% url 'format_html_view' %}" class="bw-text-link" data-analytics-event="cta clicked" data-analytics-cta="open template formatter" data-analytics-location="homepage tools">Django template formatter</a></h3>

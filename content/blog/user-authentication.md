@@ -268,6 +268,8 @@ These results come from Django's test client on the project in this guide (Djang
 
 In the next post, we are going to integrate TailwindCSS into our app.
 
+If a password you set by hand in a fixture or in SQL does not work, the [Django password hash checker](/tools/django-password-hash/) shows what the column really holds.
+
 Once signup, login and logout work locally, continue with [adding GitHub sign-in](/blog/github-auth) if your users need a social login option. That guide covers the OAuth app, callback URL and provider email-verification behavior; GitHub is not required for the username/password flow above.
 
 To style the working signup page, follow the [allauth template and error-styling walkthrough](/blog/styling-authentication-pages). It keeps validation in allauth and renders the configured form fields with escaped errors.

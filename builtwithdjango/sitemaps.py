@@ -23,9 +23,10 @@ class StaticViewSitemap(sitemaps.Sitemap):
     def lastmod(self, item):
         # Content revision dates, not the date the sitemap is requested or built.
         return {
-            "home": date(2026, 11, 5),
-            "blog": date(2026, 10, 19),
+            "home": date(2026, 12, 25),
+            "blog": date(2026, 12, 25),
             "generate_django_secret_page": date(2026, 12, 17),
+            "django_password_hash": date(2026, 12, 25),
             "projects": date(2026, 12, 22),
             "developers": date(2026, 12, 13),
             "jobs": date(2026, 12, 13),
@@ -52,6 +53,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "post_job",
             "newsletter_home",
             "generate_django_secret_page",
+            "django_password_hash",
             "format_html_view",
         ]
 

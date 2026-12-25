@@ -95,3 +95,9 @@ field or proof that the loader caused a conversion. Server success remains `html
 on `request_path=/tools/api/format-html/`; do not require browser `$host` on server events.
 Browser attribution uses the production hostname/current URL. Exclude synthetic/audit/staff/known
 bot indicators where available; remaining events are not certified human traffic.
+
+## Password hash tool: December 25
+
+`/tools/django-password-hash/` sends `django password hash generated` (`django_version`), `copied`,
+`checked` (`result`: read, match, no match, or why the value was not checked) and `failed`.
+The tool sits inside `ph-no-capture`; never add a password, hash or salt to these events.

@@ -105,3 +105,38 @@ class DjangoSecretPageTests(TestCase):
         key = get_random_secret_key()
         self.assertEqual(len(key), SECRET_KEY_MIN_LENGTH)
         self.assertFalse(key.startswith("django-insecure-"))
+
+
+class PasswordHashPageTests(TestCase):
+    def setUp(self):
+        # Python-only CI has no compiled frontend manifest.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
+
+    def test_page_has_no_form_that_could_submit_a_password(self):
+        response = self.client.get("/tools/django-password-hash/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1 class="bw-heading-lg">Django Password Hash Generator</h1>', html=True)
+        tool = response.content.decode().split('data-controller="password-hash"', 1)[1].split("</section>", 1)[0]
+        self.assertNotIn("<form", tool)
+        self.assertNotIn(" name=", tool)
+        self.assertContains(response, "<td>1,500,000</td>", html=True)
+
+    def test_default_iterations_match_the_installed_django(self):
+        import django
+        from django.contrib.auth.hashers import PBKDF2PasswordHasher
+
+        from tools.password_hashing import PBKDF2_ITERATIONS
+
+        series = ".".join(str(part) for part in django.VERSION[:2])
+        self.assertEqual(dict(PBKDF2_ITERATIONS)[series], PBKDF2PasswordHasher.iterations)
+
+    def test_example_hash_belongs_to_the_documented_password(self):
+        import re
+
+        from django.contrib.auth.hashers import PBKDF2PasswordHasher
+
+        page = self.client.get("/tools/django-password-hash/").content.decode()
+        example = re.search(r"pbkdf2_sha256\$1500000\$\w{22}\$[\w+/]+=", page).group()
+        self.assertTrue(PBKDF2PasswordHasher().verify("example-password", example))
