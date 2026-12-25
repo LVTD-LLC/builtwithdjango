@@ -320,12 +320,16 @@ class ProjectOwnershipTests(TestCase):
         detail = self.client.get(reverse("project", kwargs={"slug": "zulip"}))
         self.assertContains(detail, "Which Django version does Zulip use?")
         self.assertContains(detail, 'href="/projects/#django-website-examples"')
-        self.assertEqual(sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 22, tzinfo=dt_timezone.utc))
+        # Published guides that link to the project also move lastmod; that has its own test below.
+        with patch("builtwithdjango.sitemaps.posts_featuring_project", return_value=[]):
+            self.assertEqual(
+                sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 22, tzinfo=dt_timezone.utc)
+            )
 
-        self.project.might_be_spam = True
-        self.project.save()
-        self.assertNotContains(self.client.get(reverse("projects")), "django-website-examples")
-        self.assertEqual(sitemaps["projects"].lastmod(self.project), self.project.updated_date)
+            self.project.might_be_spam = True
+            self.project.save()
+            self.assertNotContains(self.client.get(reverse("projects")), "django-website-examples")
+            self.assertEqual(sitemaps["projects"].lastmod(self.project), self.project.updated_date)
 
     def test_project_page_links_published_guides_that_feature_it(self):
         from datetime import datetime, timezone as dt_timezone
