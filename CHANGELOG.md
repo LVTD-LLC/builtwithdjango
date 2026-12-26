@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26
+
+- Make Django job pages valid for Google's job search. The structured data lacked the country Google requires and claimed every job was full-time with direct application. Jobs now store employment type, office location and the country remote applicants must live in; those are filled in for the nine open jobs from the employers' own listings. Pages without a country publish no job markup. Job pages also get a fuller search description.
+- Group the job board into featured, remote, and office and hybrid roles, and give it a title and description that say how many jobs are open and how many are remote.
+
 ## 2026-12-25
 
 - Publish a guide to the task queues 24 open-source Django projects use, read from their source: 14 on Celery, 10 on RQ, Django Q2, Huey, their own systems, cron or threads, and none on Django's Tasks framework in their own code. It includes a tested database job runner, a Celery eager-mode bug reproduced against a real worker, and a script to check any repository. Link it from the SaaS boilerplate comparison and the CSV export guide.

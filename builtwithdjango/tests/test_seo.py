@@ -531,6 +531,8 @@ class SeoPageRenderTests(TestCase):
             title="Django Engineer",
             listing_url="https://jobs.example.com/django-engineer",
             company_name="Example Co",
+            description="Build Django apps.",
+            office_country="Poland",
             approved=True,
         )
         developer = Developer.objects.create(
@@ -608,6 +610,8 @@ class SeoPageRenderTests(TestCase):
             title="Expired Django Engineer",
             listing_url="https://jobs.example.com/expired-django-engineer",
             company_name="Example Co",
+            description="Build Django apps.",
+            office_country="Poland",
             approved=True,
             created_datetime=timezone.now() - timedelta(days=61),
         )

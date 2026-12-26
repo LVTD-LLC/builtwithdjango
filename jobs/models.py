@@ -11,6 +11,13 @@ JOB_LISTING_ACTIVE_DAYS = 60
 
 
 class Job(models.Model):
+    class EmploymentType(models.TextChoices):
+        FULL_TIME = "FULL_TIME", "Full-time"
+        PART_TIME = "PART_TIME", "Part-time"
+        CONTRACTOR = "CONTRACTOR", "Contractor"
+        TEMPORARY = "TEMPORARY", "Temporary"
+        INTERN = "INTERN", "Internship"
+
     created_datetime = models.DateTimeField()
     updated_datetime = models.DateTimeField()
     submitted_datetime = models.DateTimeField(blank=True, null=True)
@@ -29,6 +36,22 @@ class Job(models.Model):
     remote = models.BooleanField(default=False)
     time_zone = models.CharField(max_length=100, blank=True)
     location = models.CharField(max_length=500, blank=True)
+
+    # Google's job search needs a country, which the free-text location can't give it.
+    employment_type = models.CharField(max_length=20, choices=EmploymentType.choices, blank=True)
+    office_city = models.CharField(max_length=100, blank=True)
+    office_region = models.CharField(max_length=100, blank=True)
+    office_country = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Country of the office people work from, for example United States. "
+        "Without an office country or an applicant country the job can't appear in Google's job search.",
+    )
+    applicant_country = models.CharField(
+        max_length=100,
+        blank=True,
+        help_text="Remote jobs only: the country the employer says applicants must live in.",
+    )
 
     company = models.ForeignKey(
         "Company",
