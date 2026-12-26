@@ -4,17 +4,32 @@
 
 {% block meta %}
     {% firstof canonical_path "/jobs/" as jobs_canonical_path %}
-    {% include "components/seo_meta.html" with title="Django Jobs | Built with Django" description="Django jobs for developers who want to work with Django." canonical_path=jobs_canonical_path robots=robots twitter_card="summary" image_alt="Built with Django logo" %}
+    {% firstof page_title "Django Jobs | Built with Django" as meta_title %}
+    {% include "components/seo_meta.html" with title=meta_title description=page_description|default:"Django jobs for developers who want to work with Django." canonical_path=jobs_canonical_path robots=robots twitter_card="summary" image_alt="Built with Django logo" %}
     <link rel="alternate" type="application/rss+xml" title="Django Jobs | Built with Django" href="{% url 'jobs_feed' %}" />
 {% endblock meta %}
 
 {% block content %}
 {% url 'post_job' as post_job_url %}
-{% include "components/page-hero.html" with kicker="Django job board" title="Find teams building with Django" description="Jobs from teams that care about Django experience, practical web development, and shipping real products." cta_url=post_job_url cta_label="Post a job" %}
+{% include "components/page-hero.html" with kicker="Django job board" title="Django jobs" description="Open roles at teams that build with Django, from backend work to full-stack and infrastructure." cta_url=post_job_url cta_label="Post a job" %}
 
 <section class="pb-16">
   <div class="bw-container">
-    {% if object_list %}
+    {% if job_groups %}
+      {% for key, heading, note, jobs in job_groups %}
+        <section id="{{ key }}-jobs" class="{% if not forloop.first %}mt-10{% endif %}" aria-labelledby="{{ key }}-jobs-heading">
+          <h2 id="{{ key }}-jobs-heading" class="text-2xl font-black">{{ heading }}</h2>
+          {% if note %}<p class="mt-2 text-sm leading-6 bw-muted">{{ note }}</p>{% endif %}
+          <div class="mt-4 overflow-hidden rounded-lg border border-[var(--bw-border)] bg-[var(--bw-surface)] shadow-sm">
+            <ul role="list" class="divide-y divide-[var(--bw-border)]">
+              {% for job in jobs %}
+                {% include "components/job-item.html" with job=job %}
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+      {% endfor %}
+    {% elif object_list %}
       <div class="overflow-hidden rounded-lg border border-[var(--bw-border)] bg-[var(--bw-surface)] shadow-sm">
         <ul role="list" class="divide-y divide-[var(--bw-border)]">
           {% for job in object_list %}

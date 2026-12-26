@@ -1,7 +1,11 @@
+import json
+import re
 from datetime import timedelta
+from importlib import import_module
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from django.apps import apps
 from django.template.loader import render_to_string
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
@@ -533,3 +537,88 @@ class LatestJobsFeedTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>Django engineer at Feed Co</title>")
         self.assertContains(response, "<pubDate>")
+
+
+class JobSearchMarkupTests(TestCase):
+    def setUp(self):
+        # Python CI has no compiled assets; browser/frontend checks cover them.
+        bundles = patch("webpack_boilerplate.utils.get_as_tags", return_value=[])
+        bundles.start()
+        self.addCleanup(bundles.stop)
+
+    def make_job(self, **kwargs):
+        defaults = {
+            "title": "Django engineer",
+            "listing_url": "https://example.com/job",
+            "company_name": "Example Co",
+            "description": "Build <b>APIs</b> & tools.\n\nThis is a remote role.",
+            "approved": True,
+            "created_datetime": timezone.now() - timedelta(days=1),
+        }
+        return Job.objects.create(**{**defaults, **kwargs})
+
+    def posting(self, job):
+        html = self.client.get(job.get_absolute_url()).content.decode()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        return next((data for data in map(json.loads, blocks) if data.get("@type") == "JobPosting"), None)
+
+    def test_office_job_has_a_postal_address(self):
+        job = self.make_job(
+            office_city="London", office_country="United Kingdom", employment_type="FULL_TIME", applicant_country="Peru"
+        )
+        data = self.posting(job)
+
+        self.assertEqual(
+            data["jobLocation"]["address"],
+            {"@type": "PostalAddress", "addressLocality": "London", "addressCountry": "United Kingdom"},
+        )
+        self.assertEqual(data["employmentType"], "FULL_TIME")
+        self.assertIn("<p>This is a remote role.</p>", data["description"])
+        self.assertTrue(data["url"].endswith(job.get_absolute_url()))
+        for key in ("directApply", "jobLocationType", "applicantLocationRequirements"):
+            self.assertNotIn(key, data)
+
+    def test_remote_job_names_the_applicant_country(self):
+        data = self.posting(self.make_job(remote=True, applicant_country="United States"))
+
+        self.assertEqual(data["jobLocationType"], "TELECOMMUTE")
+        self.assertEqual(data["applicantLocationRequirements"], {"@type": "Country", "name": "United States"})
+        self.assertNotIn("jobLocation", data)
+        self.assertNotIn("employmentType", data)
+
+    def test_search_description_covers_company_location_and_role(self):
+        job = self.make_job(location="London, UK (hybrid)", description="Build Django APIs & tools.")
+
+        self.assertContains(
+            self.client.get(job.get_absolute_url()),
+            '<meta name="description" content="Django engineer at Example Co. London, UK (hybrid). Build Django APIs &amp; tools." />',
+        )
+
+    def test_no_markup_without_a_country(self):
+        self.assertIsNone(self.posting(self.make_job(remote=True, location="Remote")))
+        self.assertIsNone(self.posting(self.make_job(applicant_country="Poland")))
+
+    def test_board_groups_jobs_and_keeps_featured_first(self):
+        self.make_job(title="Office role")
+        self.make_job(title="Remote role", remote=True)
+        self.make_job(title="Paid office role", paid=True)
+
+        response = self.client.get(reverse("jobs"))
+
+        self.assertEqual([group[0] for group in response.context["job_groups"]], ["featured", "remote", "office"])
+        self.assertContains(response, "<title>Django Jobs: Remote, Hybrid and Office Roles</title>")
+        self.assertContains(response, "3 open jobs for Django developers, 1 of them remote.")
+        for title in ("Office role", "Remote role", "Paid office role"):
+            self.assertContains(response, f">{title}</span>", count=1)
+        all_jobs = self.client.get(reverse("all_jobs"))
+        self.assertContains(all_jobs, "<title>Django Jobs | Built with Django</title>")
+        self.assertContains(all_jobs, ">Remote role</span>")
+
+    def test_migration_fills_open_job_by_listing_id(self):
+        migration = import_module("jobs.migrations.0024_fill_open_job_locations")
+        job = self.make_job(listing_url="https://jobs.ashbyhq.com/newtonx/73094430-16ea-4eaf-a1b7-a942724250c6")
+
+        migration.fill_locations(apps, None)
+
+        job.refresh_from_db()
+        self.assertEqual((job.applicant_country, job.employment_type), ("United States", "FULL_TIME"))

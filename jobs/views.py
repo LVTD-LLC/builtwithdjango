@@ -1,11 +1,15 @@
+from html import unescape
 from urllib.parse import urlencode
 
 import stripe
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseRedirect
+from django.template.defaultfilters import pluralize
 from django.templatetags.static import static
 from django.urls import reverse, reverse_lazy
+from django.utils.html import strip_tags
+from django.utils.text import Truncator
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
 from django_q.tasks import async_task
 
@@ -16,7 +20,9 @@ from newsletter.views import NewsletterSignupForm
 from .abuse import SubmissionProtectionUnavailable, submission_rate_exceeded
 from .forms import PostJob
 from .models import Job
+from .structured_data import job_posting
 from .tasks import notify_of_new_job
+from .templatetags.markdown_extras import markdown
 
 
 class AllJobListView(ListView):
@@ -50,6 +56,34 @@ class JobListView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["newsletter_form"] = NewsletterSignupForm
+
+        jobs = list(context["object_list"])
+        context["object_list"] = jobs
+        # Featured jobs stay above the rest whichever group they belong to.
+        unpaid = [job for job in jobs if not job.paid]
+        remote = [job for job in unpaid if job.remote]
+        office = [job for job in unpaid if not job.remote]
+        groups = [
+            ("featured", "Featured Django jobs", "", [job for job in jobs if job.paid]),
+            (
+                "remote",
+                "Remote Django jobs",
+                "Most remote roles still ask you to live in a certain country or time zone, so check the location.",
+                remote,
+            ),
+            ("office", "Office and hybrid Django jobs", "", office),
+        ]
+        context["job_groups"] = [group for group in groups if group[3]]
+
+        remote_count = sum(job.remote for job in jobs)
+        if remote_count and remote_count < len(jobs):
+            context["page_title"] = "Django Jobs: Remote, Hybrid and Office Roles"
+        if jobs:
+            context["page_description"] = (
+                f"{len(jobs)} open job{pluralize(len(jobs))} for Django developers"
+                f"{f', {remote_count} of them remote' if remote_count else ''}. "
+                "See the company, location and requirements, then apply on the employer's site."
+            )
 
         return context
 
@@ -120,6 +154,11 @@ class JobDetailView(DetailView):
         og_image_url = f"https://osig.app/g?{urlencode(og_image_params)}"
         context["og_image"] = og_image_url
         context["company_logo_url"] = company_logo_url
+        context["job_posting"] = job_posting(job, company_logo_url)
+        place = f" {job.location}." if job.location else ""
+        context["page_description"] = Truncator(
+            f"{job.title} at {title}.{place} {unescape(strip_tags(markdown(job.description or '')))}".strip()
+        ).chars(200)
 
         return context
 

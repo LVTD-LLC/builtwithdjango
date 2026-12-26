@@ -29,7 +29,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "django_password_hash": date(2026, 12, 25),
             "projects": date(2026, 12, 22),
             "developers": date(2026, 12, 13),
-            "jobs": date(2026, 12, 13),
+            "jobs": date(2026, 12, 26),
             "format_html_view": date(2026, 11, 6),
         }.get(item)
 
