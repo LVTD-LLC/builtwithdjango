@@ -1,7 +1,7 @@
 ---
 id: 161
 created: '2026-12-11T12:00:00+00:00'
-modified: '2026-12-18T13:00:00+00:00'
+modified: '2026-12-27T09:00:00+00:00'
 title: 'Django Object-Level Permissions: has_perm, Guardian or Rules'
 slug: django-object-level-permissions
 status: PB
@@ -213,3 +213,5 @@ Whatever you choose, test the denials, not just the happy path. The lab's eight 
 ## Lab details
 
 The results above came from Django's test runner on Python 3.12.8, Django 6.1.4, django-guardian 3.5.3 and rules 3.5, with in-memory SQLite. All eight tests passed. Each scenario ran with only its own `AUTHENTICATION_BACKENDS` setting. The lab did not test Django REST Framework permission classes, the admin, async `ahas_perm()`, PostgreSQL or performance with many grants.
+
+If you use Django REST Framework, first check that every view requires a login: we published [a test that lists the open ones](https://builtwithdjango.com/blog/django-api-frameworks#a-test-that-finds-open-views).

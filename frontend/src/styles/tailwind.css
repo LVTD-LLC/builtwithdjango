@@ -769,7 +769,7 @@
   .bw-prose { overflow-wrap: anywhere; }
   .bw-prose :where(h2,h3) { font-family: var(--bw-font-heading); font-weight: 600; letter-spacing: -0.025em; scroll-margin-top: 7rem; }
   .bw-prose pre { max-width: 100%; overflow-x: auto; font-size: 0.85rem; }
-  .bw-prose table { display: block; max-width: 100%; overflow-x: auto; }
+  .bw-prose table { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
   .bw-prose iframe { max-width: 100%; }
   .bw-form-input { box-shadow: none; font-size: 1rem; }
   .errorlist { color: var(--bw-danger); font-size: 0.9rem; margin-block: 0.5rem; }

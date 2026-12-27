@@ -1,7 +1,7 @@
 ---
 id: 166
 created: '2026-12-25T12:00:00+00:00'
-modified: '2026-12-25T12:00:00+00:00'
+modified: '2026-12-27T09:00:00+00:00'
 title: 'Django Task Queues: What 24 Open-Source Projects Use'
 slug: django-task-queues
 status: PB
@@ -188,6 +188,8 @@ Django 6.0 added a [Tasks framework](https://docs.djangoproject.com/en/6.1/topic
 Two likely reasons are visible in the code and docs. Only seven of the 24 are on Django 6.0 or newer. And Django ships the interface but not the worker: its built-in backends are for development and testing, so you still have to add a package that runs the jobs. Django's [ecosystem page](https://www.djangoproject.com/community/ecosystem/#tasks) lists django-tasks-db, django-tasks-rq and Huey.
 
 It's still worth a look for a new project on Django 6, because you could change the backend later without rewriting every task.
+
+We read the same 24 projects for their APIs too: see [which Django API frameworks they use](https://builtwithdjango.com/blog/django-api-frameworks).
 
 ## Which one to pick
 
