@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27
+
+- Publish a guide to the API frameworks 24 open-source Django projects use, read from their source: 21 on Django REST Framework, none on Django Ninja, one GraphQL only and two with no API framework. It shows the access rule each project gives a new view, how Django's login middleware treats DRF and Ninja views, and a test that lists DRF views without a login check. Link it from the task queue and object permission guides.
+- Stop tables in guides from breaking names in the middle of a word on phones. Wide tables scroll sideways instead.
+
 ## 2026-12-26
 
 - Make Django job pages valid for Google's job search. The structured data lacked the country Google requires and claimed every job was full-time with direct application. Jobs now store employment type, office location and the country remote applicants must live in; those are filled in for the nine open jobs from the employers' own listings. Pages without a country publish no job markup. Job pages also get a fuller search description.
