@@ -1,7 +1,7 @@
 ---
 id: 164
 created: '2026-12-19T09:00:00+00:00'
-modified: '2026-12-19T09:00:00+00:00'
+modified: '2026-12-28T09:00:00+00:00'
 title: 'Django SaaS Boilerplates Compared: Pegasus, Cookiecutter and More'
 slug: django-saas-boilerplates
 status: PB
@@ -132,3 +132,5 @@ Django-SAAS-Boilerplate: django==4.2.11
 ```
 
 Djass isn't included because its starter template is not public.
+
+If you'd rather pay someone to build on top of one of these, compare [12 Django development companies](https://builtwithdjango.com/blog/django-development-companies) first.

@@ -16,5 +16,6 @@
 | /blog/django-document-management-systems | Django document management systems; Paperless-ngx vs Mayan EDMS; is Papermerge still Django; Mayan EDMS pip install; Paperless-ngx Celery workers |
 | /blog/django-task-queues | Django task queues; which queue real Django projects use; Celery alternatives; Celery eager mode; database job queue; Django Tasks adoption |
 | /blog/django-api-frameworks | Django API frameworks; which API framework real Django projects use; DRF default permissions; LoginRequiredMiddleware and DRF; find DRF views open to anyone |
+| /blog/django-development-companies | Django development companies and agencies; Django agency prices; how to choose a Django agency; Django project handover checks. /developers/ owns hiring one developer |
 
 Full historical inventories and crawl observations are private in the configured research store. Verify destinations before editing links.

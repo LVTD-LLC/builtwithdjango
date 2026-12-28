@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+
+- Publish a guide to 12 Django development companies, picked from the Django Software Foundation's corporate members: where each is based, what it's a good fit for, published prices, and how recent its public code is. It also covers what to check before signing and four commands to run at a handover. Link it from the developer directory and the SaaS boilerplate comparison.
+
 ## 2026-12-27
 
 - Publish a guide to the API frameworks 24 open-source Django projects use, read from their source: 21 on Django REST Framework, none on Django Ninja, one GraphQL only and two with no API framework. It shows the access rule each project gives a new view, how Django's login middleware treats DRF and Ninja views, and a test that lists DRF views without a login check. Link it from the task queue and object permission guides.
