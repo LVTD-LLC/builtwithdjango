@@ -12,6 +12,14 @@
 
 <section class="pb-16">
   <div class="bw-container">
+    <aside class="bw-surface mb-8 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="django-companies-heading">
+      <div>
+        <h2 id="django-companies-heading" class="text-xl font-black">Need a company instead of one developer?</h2>
+        <p class="mt-2 text-sm leading-6 bw-muted">Compare 12 Django development companies by location, best fit and the public code you can read before you call.</p>
+      </div>
+      <a href="{% url 'post' 'django-development-companies' %}" class="bw-button bw-button-secondary" data-analytics-event="cta clicked" data-analytics-cta="compare django companies" data-analytics-location="developer directory">Compare Django companies</a>
+    </aside>
+
     <div class="overflow-hidden rounded-lg border border-[var(--bw-border)] bg-[var(--bw-surface)] shadow-sm">
       <ul role="list" class="divide-y divide-[var(--bw-border)]">
         {% for developer in object_list %}
@@ -40,14 +48,6 @@
         {% endfor %}
       </ul>
     </div>
-
-    <aside class="bw-surface mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="django-companies-heading">
-      <div>
-        <h2 id="django-companies-heading" class="text-xl font-black">Need a company instead of one developer?</h2>
-        <p class="mt-2 text-sm leading-6 bw-muted">Compare 12 Django development companies by location, best fit and the public code you can read before you call.</p>
-      </div>
-      <a href="{% url 'post' 'django-development-companies' %}" class="bw-button bw-button-secondary" data-analytics-event="cta clicked" data-analytics-cta="compare django companies" data-analytics-location="developer directory">Compare Django companies</a>
-    </aside>
 
     <div class="mt-10 grid gap-6 md:grid-cols-3">
       <div class="bw-surface p-6">
