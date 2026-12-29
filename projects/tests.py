@@ -8,8 +8,10 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import requests
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import RequestFactory, TestCase
 from django.test.utils import override_settings
 from django.urls import reverse
@@ -607,3 +609,29 @@ class LikeMigrationTests(TestCase):
         self.assertEqual(fake_apps.app_label, "projects")
         self.assertEqual(fake_apps.model_name, "Like")
         self.assertEqual([like.id for like in like_manager.likes], [3, 4])
+
+
+class UnrelatedListingsMigrationTests(TestCase):
+    def setUp(self):
+        self.migration = importlib.import_module("projects.migrations.0040_unlist_unrelated_promotional_listings")
+
+    def create(self, slug, url, **kwargs):
+        project = Project.objects.create(
+            title=slug, url=url, short_description="Listing", published=True, active=True, **kwargs
+        )
+        Project.objects.filter(pk=project.pk).update(slug=slug)
+        return project
+
+    def test_only_reviewed_listings_leave_the_directory_and_can_return(self):
+        listed = self.create("master-estimating", "https://masterestimating.us/")
+        moved = self.create("your-cloud-hub", "https://new-product.example/")
+        paid = self.create("silk-pearl-luxurious-collection-of-pure-silk-produ", "https://silkpearl.com", sponsored=True)
+        other = self.create("unrelated-slug", "https://glareart.in/")
+
+        self.migration.unlist(apps, connection.schema_editor())
+
+        self.assertEqual(set(Project.objects.filter(might_be_spam=True)), {listed})
+        self.assertEqual(set(Project.objects.filter(published=True, might_be_spam=False)), {moved, paid, other})
+
+        self.migration.relist(apps, connection.schema_editor())
+        self.assertFalse(Project.objects.filter(might_be_spam=True).exists())
