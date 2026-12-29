@@ -10,6 +10,13 @@
 {% block content %}
 <section class="bw-container py-10">
   <h1 class="text-3xl font-black">Submit a Django project</h1>
+  <div class="mt-4 mb-6 grid max-w-xl gap-3">
+    <p>We review every submission before it is listed. The product itself has to run on Django, and we need to be able to check that from public sources.</p>
+    <ul class="grid list-disc gap-2 pl-5">
+      <li><strong>What helps:</strong> a public repository with the Django code, or a page or post of yours that says how the product uses Django.</li>
+      <li><strong>What we don't list:</strong> exam dumps, promotional pages with no connection to Django, and sites submitted only for a link.</li>
+    </ul>
+  </div>
   <form method="post" class="bw-surface grid max-w-xl gap-4 p-5">
     {% csrf_token %}
     {{ form.non_field_errors }}

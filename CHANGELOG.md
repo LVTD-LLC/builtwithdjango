@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- Take 11 listings out of the project directory. Each promotes a business unrelated to Django, such as construction estimates, wedding photography or bank statement templates, and its own site is served by WordPress or Shopify, so "Built with Django" was wrong. Their pages now return 404 and leave the sitemap. The records are kept and can be listed again from the admin.
+- Say on the project submission page what gets listed: products that run on Django, with public evidence for it.
+
 ## 2026-12-28
 
 - Publish a guide to 12 Django development companies, picked from the Django Software Foundation's corporate members: where each is based, what it's a good fit for, published prices, and how recent its public code is. It also covers what to check before signing and four commands to run at a handover. Link it from the developer directory and the SaaS boilerplate comparison.
