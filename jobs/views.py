@@ -1,9 +1,11 @@
 from html import unescape
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import stripe
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.conf import settings
+from django.db.models import Case, Q, When
+from django.db.models.functions import Coalesce, Lower
 from django.http import HttpResponse, HttpResponseRedirect
 from django.template.defaultfilters import pluralize
 from django.templatetags.static import static
@@ -48,10 +50,39 @@ class JobListView(ListView):
     model = Job
     template_name = "jobs/all_jobs.html"
 
+    sorts = {
+        "grouped": ("By workplace", "-paid", "-created_datetime"),
+        "newest": ("Newest first", "-created_datetime"),
+        "oldest": ("Oldest first", "created_datetime"),
+        "company": ("Company A–Z", Lower(Coalesce("company__name", "company_name"))),
+        "title": ("Job title A–Z", Lower("title")),
+    }
+
     def get_queryset(self):
-        return Job.objects.filter(approved=True, created_datetime__gte=Job.current_cutoff()).order_by(
-            "-paid", "-created_datetime"
-        )[:30]
+        params = self.request.GET
+        jobs = Job.objects.filter(approved=True, created_datetime__gte=Job.current_cutoff()).select_related("company")
+        jobs = jobs.annotate(country=Case(When(remote=True, then="applicant_country"), default="office_country"))
+        self.countries = list(jobs.exclude(country="").order_by("country").values_list("country", flat=True).distinct())
+        self.query = params.get("q", "").strip()[:100]
+        if self.query:
+            jobs = jobs.filter(
+                Q(title__icontains=self.query)
+                | Q(company__name__icontains=self.query)
+                | Q(company_name__icontains=self.query)
+                | Q(location__icontains=self.query)
+                | Q(country__icontains=self.query)
+                | Q(office_city__icontains=self.query)
+            )
+        if params.get("work") in ("remote", "office"):
+            jobs = jobs.filter(remote=params["work"] == "remote")
+        if params.get("country") in self.countries:
+            jobs = jobs.filter(country=params["country"])
+        if params.get("type") in Job.EmploymentType.values:
+            jobs = jobs.filter(employment_type=params["type"])
+        self.sort = params.get("sort", "grouped")
+        if self.sort not in self.sorts:
+            self.sort = "grouped"
+        return jobs.order_by(*self.sorts[self.sort][1:], "-pk")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -74,6 +105,20 @@ class JobListView(ListView):
             ("office", "Office and hybrid Django jobs", "", office),
         ]
         context["job_groups"] = [group for group in groups if group[3]]
+
+        if self.sort != "grouped":
+            context["job_groups"] = []
+        context.update(
+            board=True,
+            countries=self.countries,
+            types=Job.EmploymentType.choices,
+            query=self.query,
+            sorts={key: value[0] for key, value in self.sorts.items()},
+            sort=self.sort,
+            filtered=any(self.request.GET.get(k) for k in ("q", "work", "country", "type")),
+        )
+        if self.request.GET:
+            context["robots"] = "noindex,follow"
 
         remote_count = sum(job.remote for job in jobs)
         if remote_count and remote_count < len(jobs):
@@ -124,6 +169,9 @@ class JobDetailView(DetailView):
         context["newsletter_form"] = NewsletterSignupForm
 
         job = self.object
+        parts = urlsplit(job.listing_url)
+        tracking = urlencode({"utm_source": self.request.get_host(), "ref": self.request.get_host()})
+        context["apply_url"] = urlunsplit(parts._replace(query="&".join(filter(None, (parts.query, tracking)))))
         if not job.is_active_listing:
             context["job_robots"] = "noindex,follow"
         title = f"{job.company.name if job.company else job.company_name}"

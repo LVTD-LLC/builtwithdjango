@@ -287,6 +287,7 @@ class JobSubmissionProtectionTests(TestCase):
         bundles.start()
         self.addCleanup(bundles.stop)
         from django.contrib.auth import get_user_model
+
         self.client.force_login(get_user_model().objects.create_user(username="submitter"))
         cache.clear()
         self.payload = {
@@ -418,7 +419,9 @@ class JobSubmissionProtectionTests(TestCase):
     def test_anonymous_user_cannot_submit_a_job(self):
         self.client.logout()
         response = self.client.post(reverse("post_job"), self.payload)
-        self.assertRedirects(response, f'{reverse("account_login")}?next={reverse("post_job")}', fetch_redirect_response=False)
+        self.assertRedirects(
+            response, f'{reverse("account_login")}?next={reverse("post_job")}', fetch_redirect_response=False
+        )
         self.assertFalse(Job.objects.exists())
 
     def test_extra_company_name_is_ignored(self):
@@ -597,6 +600,19 @@ class JobSearchMarkupTests(TestCase):
     def test_no_markup_without_a_country(self):
         self.assertIsNone(self.posting(self.make_job(remote=True, location="Remote")))
         self.assertIsNone(self.posting(self.make_job(applicant_country="Poland")))
+
+    def test_board_filters_before_sorting(self):
+        for name in ("Zulu", "Acme"):
+            self.make_job(company_name=name, remote=True, applicant_country="Spain", employment_type="FULL_TIME")
+        self.make_job(company_name="Office", office_country="Spain")
+        self.make_job(company_name="Closed", remote=True, applicant_country="Spain", approved=False)
+        self.make_job(company_name="Elsewhere", remote=True, applicant_country="Canada")
+        response = self.client.get(
+            reverse("jobs"),
+            {"work": "remote", "country": "Spain", "type": "FULL_TIME", "q": "engineer", "sort": "company"},
+        )
+        self.assertEqual([job.company_name for job in response.context["object_list"]], ["Acme", "Zulu"])
+        self.assertContains(self.client.get(reverse("jobs"), {"q": "absent"}), "No matching jobs")
 
     def test_board_groups_jobs_and_keeps_featured_first(self):
         self.make_job(title="Office role")

@@ -177,7 +177,7 @@ class RedesignDiscoveryTests(TestCase):
         response = self.client.get("/projects/")
         self.assertContains(response, 'href="/projects/?is_open_source=true"')
         self.assertContains(response, "Learn from a real Django project")
-        self.assertContains(response, '>All projects</option>')
+        self.assertContains(response, ">All projects</option>")
 
         for value, expected in [
             ("true", {"Public open source"}),
@@ -238,13 +238,59 @@ class RedesignDiscoveryTests(TestCase):
 
 
 class SponsorshipTests(TestCase):
-    def test_sponsorship_evidence_and_inquiries(self):
+    @patch("pages.audience.traffic", return_value={"visitors": 2345, "views": 3456})
+    @patch("pages.audience.subscribers", return_value={"total": 1234})
+    def test_sponsorship_evidence_and_inquiries(self, subscribers, traffic):
         with patch("webpack_boilerplate.utils.get_as_tags", return_value=[]):
             response = self.client.get("/advertize")
-        for text in ("PostHog", "Listmonk", "2,688", "4,530", "1,717", "December 2026"):
+        self.assertNotContains(response, "Listmonk")
+        for text in ("PostHog", "December 2026", "Confirmed newsletter subscribers", "1,234", "2,345", "3,456"):
             self.assertContains(response, text)
         for placement in ("project", "newsletter", "footer", "job"):
             self.assertContains(response, f"mailto:rasul@builtwithdjango.com?subject=Django%20{placement}")
             self.assertContains(response, f"sponsors/{placement}.jpg")
         self.assertNotContains(response, "CleanShot")
         self.assertNotContains(response, "plausible-v2")
+
+    def test_dashboard_matches_public_export(self):
+        import json
+        from pages import audience
+
+        insight = {
+            "id": 16175646,
+            "columns": ["visitors", "pageviews"],
+            "result": [[201, 309]],
+            "last_refresh": "2026-12-30T12:15:00Z",
+        }
+        export = json.dumps(json.dumps({"dashboard": {"tiles": [{"insight": insight}]}}))
+        with patch("pages.audience.requests.get") as get:
+            get.return_value.text = f'<script id="posthog-exported-data" type="application/json">{export}</script>'
+            self.assertEqual(audience.traffic()["views"], 309)
+            get.return_value.text = "Unavailable"
+            with self.assertRaises(ValueError):
+                audience.traffic()
+
+    def test_counts_only_confirmed_subscriptions(self):
+        from pages import audience
+
+        with self.settings(
+            NEWSLETTER_LISTMONK_URL="https://example.com",
+            NEWSLETTER_LIST_ID=3,
+            NEWSLETTER_API_USER="test",
+            NEWSLETTER_API_TOKEN="test",
+        ), patch("pages.audience.requests.get") as get:
+            get.return_value.json.return_value = {
+                "data": {"subscriber_count": 99, "subscriber_statuses": {"confirmed": 42}}
+            }
+            self.assertEqual(audience.subscribers()["total"], 42)
+
+    def test_failed_refresh_retains_last_snapshot(self):
+        from django.core.cache import cache
+        from pages import audience
+
+        cache.set("sponsor:v1:example", {"total": 40})
+
+        def unavailable():
+            raise ValueError()
+
+        self.assertEqual(audience.snapshot("example", unavailable), {"total": 40})

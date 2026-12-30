@@ -24,6 +24,7 @@ from newsletter.views import NewsletterSignupForm
 from projects.models import Project
 from projects.querysets import with_like_metadata
 
+from . import audience
 from .forms import AddNftRequest, ConfirmEmail
 from .models import CistercianDateNftRequest
 
@@ -70,6 +71,14 @@ class HomeView(TemplateView):
 
 class AdvertizeView(TemplateView):
     template_name = "pages/advertize.html"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            dashboard=audience.DASHBOARD,
+            traffic=audience.snapshot("traffic", audience.traffic),
+            subscribers=audience.snapshot("newsletter", audience.subscribers),
+            **kwargs,
+        )
 
 
 class Support(TemplateView):

@@ -1,0 +1,46 @@
+<header class="bw-container pt-10 pb-7 sm:pt-14">
+  <div class="flex flex-wrap items-end justify-between gap-5">
+    <div>
+      <p class="bw-kicker">Built with Django / Careers</p>
+      <h1 class="bw-heading-lg mt-3">Django jobs</h1>
+    </div>
+    <div class="flex items-center gap-5">
+      <a href="{% url 'jobs_feed' %}" class="bw-text-link">RSS feed ↗</a>
+      <a href="{% url 'post_job' %}" class="bw-button bw-button-primary">Post a job</a>
+    </div>
+  </div>
+  <form method="get" role="search" aria-label="Find jobs" class="bw-surface mt-7 grid grid-cols-2 items-end gap-3 p-4 sm:p-5 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr_auto]">
+    <label class="bw-form-label col-span-2 lg:col-span-1">Search jobs
+      <input class="bw-form-input" type="search" name="q" maxlength="100" value="{{ query }}" placeholder="Role, company or city">
+    </label>
+    <label class="bw-form-label">Workplace
+      <select class="bw-form-input pr-8" name="work">
+        <option value="">All workplaces</option>
+        <option value="remote" {% if request.GET.work == "remote" %}selected{% endif %}>Remote</option>
+        <option value="office" {% if request.GET.work == "office" %}selected{% endif %}>Office / hybrid</option>
+      </select>
+    </label>
+    <label class="bw-form-label">Country
+      <select class="bw-form-input pr-8" name="country">
+        <option value="">All countries</option>
+        {% for country in countries %}<option {% if request.GET.country == country %}selected{% endif %}>{{ country }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="bw-form-label">Job type
+      <select class="bw-form-input pr-8" name="type">
+        <option value="">All types</option>
+        {% for key, label in types %}<option value="{{ key }}" {% if request.GET.type == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="bw-form-label">Sort by
+      <select class="bw-form-input pr-8" name="sort">
+        {% for key, label in sorts.items %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="bw-button bw-button-primary col-span-2 lg:col-span-1">Find jobs</button>
+  </form>
+  <div class="mt-4 flex items-center justify-between text-sm">
+    <strong>{{ object_list|length }} open role{{ object_list|length|pluralize }}</strong>
+    {% if filtered or sort != "grouped" %}<a class="bw-text-link" href="{% url 'jobs' %}">Reset filters</a>{% endif %}
+  </div>
+</header>

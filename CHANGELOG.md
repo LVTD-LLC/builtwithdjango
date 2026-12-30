@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- Show verified 30-day traffic and confirmed newsletter subscribers on the advertising page. Add search, workplace, country and employment filters, sorting and a clearer application panel to Django jobs.
 - Extend the Django MCP server guide with a step for connecting Claude Code, Claude, Cursor and Codex, a warning that Claude Code shows "Connected" even when the API key is wrong, and a tested way to reject bad keys before any tool runs. Move the guide to FastMCP 4.2.12, turn on its Host and Origin check, and fix the example redirect, which could send clients from HTTPS to HTTP behind a proxy.
 
 ## 2026-12-29

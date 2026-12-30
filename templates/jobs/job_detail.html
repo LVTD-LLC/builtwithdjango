@@ -26,7 +26,7 @@
       <i class="las la-arrow-left" aria-hidden="true"></i>
       All jobs
     </a>
-    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
+    <div class="mt-8 grid gap-8 max-w-4xl break-words lg:items-start">
       <div>
         <div class="flex items-center gap-4">
           <span class="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-[var(--bw-border)] bg-[var(--bw-surface)] text-2xl font-black text-[var(--bw-primary-dark)]">
@@ -60,21 +60,35 @@
           </p>
         </div>
         <h1 class="bw-heading-lg mt-6">{{ object.title }}</h1>
+        <p class="mt-4 flex flex-wrap items-center gap-3 text-sm font-bold">
+          <span class="rounded-md bg-[var(--bw-primary-soft)] px-3 py-1">{% if object.remote %}Remote{% else %}Office / hybrid{% endif %}</span>
+          {% if object.employment_type %}{{ object.get_employment_type_display }} · {% endif %} Posted {{ object.created_datetime|date:"M j, Y" }}
+        </p>
       </div>
-
-      <aside class="bw-surface p-4">
-        <a class="bw-button bw-button-primary w-full"
-           href="{{ object.listing_url }}?utm_source={{ request.get_host }}&ref={{ request.get_host }}"
-           target="_blank"
-           rel="noopener">
-          Apply for this role
-          <i class="las la-external-link-alt" aria-hidden="true"></i>
-        </a>
+    </div>
+  </div>
+</section>
+<section class="pb-16">
+  <div class="bw-container grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+    <aside class="bw-surface p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+      {% if object.is_active_listing %}
+        <a class="bw-button bw-button-primary w-full" href="{{ apply_url }}" target="_blank" rel="noopener">Apply for this role ↗</a>
+        <p class="mt-3 text-center text-sm bw-muted">Opens the employer’s website</p>
+      {% else %}
+        <p class="font-bold">This listing is no longer active.</p>
+        <a class="bw-text-link" href="{% url 'jobs' %}">Browse open jobs →</a>
+      {% endif %}
         <dl class="mt-5 grid gap-3 text-sm">
           {% if object.location %}
             <div class="rounded-md bg-[var(--bw-surface-raised)] p-3">
               <dt class="font-black text-[var(--bw-ink)]">Location</dt>
               <dd class="mt-1 bw-muted">{{ object.location }}</dd>
+            </div>
+          {% endif %}
+          {% if object.remote and object.applicant_country %}
+            <div class="rounded-md bg-[var(--bw-surface-raised)] p-3">
+              <dt class="font-black">Applicant country</dt>
+              <dd class="mt-1 bw-muted">{{ object.applicant_country }}</dd>
             </div>
           {% endif %}
           {% if object.min_yearly_salary %}
@@ -84,18 +98,12 @@
             </div>
           {% endif %}
           <div class="rounded-md bg-[var(--bw-surface-raised)] p-3">
-            <dt class="font-black text-[var(--bw-ink)]">Posted</dt>
-            <dd class="mt-1 bw-muted">{{ object.created_datetime|timesince }} ago</dd>
+            <dt class="font-black text-[var(--bw-ink)]">Listed until</dt>
+            <dd class="mt-1 bw-muted">{{ object.expires_at|date:"M j, Y" }}</dd>
           </div>
         </dl>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="pb-16">
-  <div class="bw-container grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-    <article class="bw-surface p-5 sm:p-8">
+    </aside>
+    <article class="bw-surface min-w-0 break-words p-5 sm:p-8 lg:col-start-1 lg:row-start-1">
       <div class="bw-prose prose max-w-none md:prose-lg">
         {% if object.description %}
           {{ object.description | markdown | safe }}
@@ -104,18 +112,6 @@
         {% endif %}
       </div>
     </article>
-    <aside class="lg:sticky lg:top-24 lg:self-start">
-      <div class="bw-surface p-5">
-        <h2 class="text-xl font-black">Interested?</h2>
-        <p class="mt-2 text-sm leading-6 bw-muted">Apply on the company site. Built with Django adds tracking params so teams know the community sent you.</p>
-        <a class="bw-button bw-button-primary mt-5 w-full"
-           href="{{ object.listing_url }}?utm_source={{ request.get_host }}&ref={{ request.get_host }}"
-           target="_blank"
-           rel="noopener">
-          Apply now
-        </a>
-      </div>
-    </aside>
   </div>
 </section>
 {% endblock content %}
