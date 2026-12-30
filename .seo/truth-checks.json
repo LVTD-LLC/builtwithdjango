@@ -129,7 +129,9 @@
     "must_match": [
       "not api_key.user.is_active",
       "sync_to_async\\(load_user_info, thread_sensitive=True\\)",
-      "authentication happens inside the tool|authentication in this example happens inside the tool"
+      "authentication happens inside the tool|authentication in this example happens inside the tool",
+      "RedirectResponse\\(\"/mcp/\", status_code=307\\)",
+      "does not mean the key works"
     ],
     "must_not_match": [
       "DJANGO_ALLOW_ASYNC_UNSAFE"

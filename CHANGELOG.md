@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+
+- Extend the Django MCP server guide with a step for connecting Claude Code, Claude, Cursor and Codex, a warning that Claude Code shows "Connected" even when the API key is wrong, and a tested way to reject bad keys before any tool runs. Move the guide to FastMCP 4.2.12, turn on its Host and Origin check, and fix the example redirect, which could send clients from HTTPS to HTTP behind a proxy.
+
 ## 2026-12-29
 
 - Take 11 listings out of the project directory. Each promotes a business unrelated to Django, such as construction estimates, wedding photography or bank statement templates, and its own site is served by WordPress or Shopify, so "Built with Django" was wrong. Their pages now return 404 and leave the sitemap. The records are kept and can be listed again from the admin.

@@ -1,7 +1,7 @@
 ---
 id: 164
 created: '2026-12-19T09:00:00+00:00'
-modified: '2026-12-28T09:00:00+00:00'
+modified: '2026-12-30T09:30:00+00:00'
 title: 'Django SaaS Boilerplates Compared: Pegasus, Cookiecutter and More'
 slug: django-saas-boilerplates
 status: PB
@@ -73,7 +73,7 @@ Where Pegasus wins over Djass:
 - **Price:** Pegasus Unlimited costs less ($449 on sale, $649 list, against $999), although it includes one year of updates rather than lifetime access.
 - **Try before you buy:** Pegasus has a free MIT edition you can fork today. Djass has no free tier.
 
-Choose Djass if you want an agent to generate the repository, and if you need integrations such as PostHog, Healthchecks or an MCP endpoint more than you need teams.
+Choose Djass if you want an agent to generate the repository, and if you need integrations such as PostHog, Healthchecks or an MCP endpoint more than you need teams. If MCP is the only one you need, you can [add an MCP server to a Django project you already have](https://builtwithdjango.com/blog/build-a-hosted-mcp-server-in-django-with-fastmcp).
 
 ## Django-SAAS-Boilerplate: free, but pinned to an unsupported Django
 
