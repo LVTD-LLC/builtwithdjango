@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load humanize tz %}
 
 {% block meta %}
     {% include "components/seo_meta.html" with title="Advertise on Built with Django" description="Sponsor Built with Django and reach developers, founders, and teams building with Django." canonical_path="/advertize" twitter_card="summary" image_alt="Built with Django logo" %}
@@ -20,18 +21,20 @@
     </div>
 
     <section class="rounded-xl bw-audience p-6 text-white sm:p-9" aria-label="Audience snapshot">
-      <h2 class="text-sm font-bold bw-audience-note">PostHog · Nov 19 – Dec 18, 2026</h2>
+      <h2 class="text-sm font-bold bw-audience-note">Site traffic · Last 30 complete days</h2>
+      {% if traffic %}
       <dl class="mt-5 grid grid-cols-2 gap-3">
-        <div><dt>Unique visitors</dt><dd class="mt-1 text-4xl font-bold sm:text-5xl">2,688</dd></div>
-        <div><dt>Pageviews</dt><dd class="mt-1 text-4xl font-bold sm:text-5xl">4,530</dd></div>
+        <div><dt>Unique visitors</dt><dd class="mt-1 text-3xl font-bold sm:text-5xl">{{ traffic.visitors|intcomma }}</dd></div>
+        <div><dt>Pageviews</dt><dd class="mt-1 text-3xl font-bold sm:text-5xl">{{ traffic.views|intcomma }}</dd></div>
       </dl>
-      <svg class="mt-4 w-full bw-audience-note" viewBox="0 0 300 60" role="img" aria-label="Daily pageviews over 30 days, peaking at 580 on November 23">
-        <path stroke="currentColor" stroke-width="7" d="M5 60v-7.3 M15 60v-16.8 M25 60v-10.1 M35 60v-11.6 M45 60v-58 M55 60v-11.6 M65 60v-17.7 M75 60v-13.1 M85 60v-11.1 M95 60v-9.3 M105 60v-8 M115 60v-11.8 M125 60v-7.6 M135 60v-13.5 M145 60v-16.4 M155 60v-11.1 M165 60v-8.9 M175 60v-11.5 M185 60v-47.3 M195 60v-11.9 M205 60v-13 M215 60v-15.5 M225 60v-7.7 M235 60v-12.1 M245 60v-7.3 M255 60v-33.4 M265 60v-14.2 M275 60v-16.2 M285 60v-7.4 M295 60v-11.6"/>
-      </svg>
-      <p class="mt-2 text-sm bw-audience-note">Daily pageviews across the site, not ad impressions.</p>
+      <p class="mt-4 text-sm">Sitewide, not ad impressions. Updated {{ traffic.updated|utc|date:"M j, H:i" }} UTC.</p>
+      {% else %}
+      <p class="mt-4">Traffic figures are temporarily unavailable.</p>
+      {% endif %}
+      <a class="mt-4 inline-block font-bold underline underline-offset-4 bw-audience-note" href="{{ dashboard }}" target="_blank" rel="noopener">Verify traffic on PostHog ↗</a>
       <div class="mt-6 flex flex-wrap items-center gap-x-4 border-t border-white/30 pt-5">
-        <strong class="text-4xl">1,717</strong>
-        <div>Confirmed newsletter subscribers<br><span class="text-sm bw-audience-note">Listmonk · Dec 19, 2026</span></div>
+        <strong class="text-4xl">{% if subscribers %}{{ subscribers.total|intcomma }}{% else %}—{% endif %}</strong>
+        <div>Confirmed newsletter subscribers<br><span class="text-sm bw-audience-note">{% if subscribers %}Checked {{ subscribers.updated|utc|date:"M j, H:i" }} UTC{% else %}Count temporarily unavailable{% endif %}</span></div>
       </div>
     </section>
   </header>
