@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["Django==5.2.20", "fastmcp==4.2.7", "httpx", "uvicorn"]
+# dependencies = ["Django==5.2.20", "fastmcp==4.2.12", "httpx", "uvicorn"]
 # ///
 """Run with `uv run --python 3.13 scripts/check_mcp_guide.py`.
 
@@ -39,7 +39,8 @@ def main():
         for name, prefix in [
             ("models", "import hashlib"),
             ("auth", "from django.db import close_old_connections"),
-            ("server", "from asgiref.sync import sync_to_async"),
+            ("server", "from asgiref.sync import sync_to_async\nfrom django.db"),
+            ("verifier", "from asgiref.sync import sync_to_async\nfrom fastmcp.server.auth"),
         ]:
             (app / f"{name}.py").write_text(snippet(prefix))
         (root / "test_urls.py").write_text("urlpatterns = []\n")
@@ -133,7 +134,51 @@ def main():
             alice_key.refresh_from_db()
             assert alice_key.last_used_at is not None
             redirect = client.post("/mcp", follow_redirects=False)
-            assert redirect.status_code == 307 and redirect.headers["location"].endswith("/mcp/")
+            assert redirect.status_code == 307
+            # Relative, so a proxy that hides HTTPS cannot downgrade clients to http.
+            assert redirect.headers["location"] == "/mcp/"
+            listed = rpc("tools/list", {}, 20)["result"]["tools"]
+            assert [tool["name"] for tool in listed] == ["get_user_info"], "Guide says tools are listed without a key"
+
+        # Optional endpoint-level key check and the Host/Origin guard.
+        from account_mcp.server import mcp
+        from account_mcp.verifier import MCPKeyVerifier
+        from starlette.applications import Starlette
+        from starlette.routing import Mount
+
+        def statuses(cases, **options):
+            raw = mcp.http_app(path="/", **options)
+            app = Starlette(routes=[Mount("/mcp", app=raw)], lifespan=raw.lifespan)
+            body = {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "guide-check", "version": "1"},
+                },
+            }
+            accept = {"Accept": "application/json, text/event-stream"}
+            with TestClient(app) as client:
+                return [client.post("/mcp/", headers={**accept, **extra}, json=body).status_code for extra in cases]
+
+        hosts = [
+            {"Host": "example.com"},
+            {"Host": "127.0.0.1:8000"},
+            {"Host": "other.example"},
+            {"Host": "example.com", "Origin": "https://other.example"},
+        ]
+        assert statuses(hosts) == [200, 200, 200, 200]
+        guarded = snippet("raw_mcp_application = mcp.http_app(\n")
+        assert "host_origin_protection=True" in guarded and 'allowed_hosts=["example.com"]' in guarded
+        assert statuses(hosts, host_origin_protection=True, allowed_hosts=["example.com"]) == [200, 200, 421, 403]
+        assert "auth=MCPKeyVerifier()" in snippet("from account_mcp.verifier")
+        mcp.auth = MCPKeyVerifier()
+        keys = [alice_raw, bob_raw, None, "not-a-real-key", revoked_raw, disabled_raw]
+        cases = [{"Authorization": "Bearer " + key} if key else {} for key in keys]
+        assert statuses(cases) == [200, 200, 401, 401, 401, 401]
+        mcp.auth = None
         # Exercise the reader's actual FastMCP Client snippet against a local
         # Uvicorn socket, including its handshake and result.data contract.
         import contextlib
@@ -168,7 +213,7 @@ def main():
                 assert not thread.is_alive(), "Local Uvicorn did not stop"
         connections.close_all()
         print(
-            f"PASS: {len(results)} tool authorization cases, last_used_at, ASGI lifespan, slash redirect and real Client snippet"
+            f"PASS: {len(results)} tool authorization cases, last_used_at, ASGI lifespan, slash redirect, Host/Origin guard, endpoint key check and real Client snippet"
         )
         import fastmcp
 

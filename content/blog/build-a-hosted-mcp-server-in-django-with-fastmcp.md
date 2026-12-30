@@ -1,12 +1,12 @@
 ---
 id: 157
 created: '2026-06-19 20:12:21.788869+00:00'
-modified: '2026-12-16T09:00:00+00:00'
+modified: '2026-12-30T09:30:00+00:00'
 title: Build a Hosted MCP Server in Django With FastMCP
 slug: build-a-hosted-mcp-server-in-django-with-fastmcp
 status: PB
-description: Add a beginner-friendly hosted MCP endpoint to a Django app with FastMCP, API key auth, and a simple
-  user info tool.
+description: Add a hosted MCP server to a Django app with FastMCP and API keys, then connect Claude, Claude Code,
+  Cursor or Codex. Tested on Django 5.2 and 6.1.
 unsplashID: ''
 icon: ''
 level: BEGINNER
@@ -79,16 +79,18 @@ We only checked installation and imports for the package. We did not test its to
 Add [FastMCP](https://gofastmcp.com/getting-started/welcome) to your Django project:
 
 ```bash
-uv add "fastmcp==4.2.7"
+uv add "fastmcp==4.2.12"
 ```
 
 If you are not using `uv`, use your normal dependency manager:
 
 ```bash
-pip install "fastmcp==4.2.7"
+pip install "fastmcp==4.2.12"
 ```
 
-On December 7, 2026, Built with Django re-ran these examples with Python 3.13.15 and FastMCP 4.2.7, once on Django 5.2.20 (LTS) and once on Django 6.1.4. On December 16, 2026, we renamed the example app to `account_mcp` and ran Steps 2 to 7 again from a fresh `startproject` with Python 3.13.5 and FastMCP 4.2.7, on Django 5.2.20 and on Django 6.1.4, with the same results. Earlier versions of this guide pinned FastMCP 2.14.7. The code in Steps 3 to 7 did not need changes for the upgrade: the owner's key returned only that account, and missing, wrong, revoked and disabled-account keys returned an error without account fields. If you already followed the 2.14.7 version, update the pin and repeat the tool-call checks in Step 7 rather than assuming the upgrade is safe.
+On December 30, 2026, we ran this guide's code with Python 3.13 and FastMCP 4.2.12, on Django 5.2.20 (LTS) and Django 6.1.4. Each key returned only its owner's account. Missing, wrong, revoked and disabled-account keys returned an error without account fields.
+
+If you followed an earlier version of this guide, which pinned FastMCP 2.14.7 or 4.2.7, the models, authentication and tool code are the same. Update the pin, change the redirect in Step 6 to the shorter version, and repeat the tool-call checks in Step 7.
 
 The pin gives you a reproducible starting point, not a reason to skip future security updates. Test the workflow again when upgrading. This guide uses the standalone `fastmcp` package, not `mcp.server.fastmcp`, and imports it like this:
 
@@ -353,7 +355,7 @@ raw_mcp_application = mcp.http_app(path="/")
 
 
 def redirect_mcp(request: Request) -> RedirectResponse:
-    return RedirectResponse(str(request.url.replace(path="/mcp/")), status_code=307)
+    return RedirectResponse("/mcp/", status_code=307)
 
 
 application = Starlette(
@@ -370,12 +372,22 @@ Replace `my_project.settings` with your actual settings module.
 
 A few details matter here:
 
-* `/mcp` redirects to `/mcp/` so clients do not fail on a missing trailing slash.
+* `/mcp` redirects to `/mcp/` so clients do not fail on a missing trailing slash. The redirect uses a relative path on purpose. Earlier versions of this guide built a full URL from the request. Behind an HTTPS proxy that Uvicorn was not told to trust, that sent clients to `http://example.com/mcp/`.
 * Django still handles the rest of the site.
 * FastMCP handles the MCP endpoint.
 * The FastMCP lifespan is passed to Starlette. Do not skip that.
 
-Small security note: this example checks the API key inside the tool. Django session middleware, login decorators, and CSRF middleware do not protect the mounted FastMCP app. In production, use HTTPS, keep checking permissions inside every tool, and follow the MCP transport guidance to [validate allowed `Origin` headers](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#security-warning) if browsers can reach the endpoint.
+Django's session middleware, login decorators and CSRF middleware do not protect the mounted FastMCP app, and neither does `ALLOWED_HOSTS`. In production, use HTTPS and keep checking permissions inside every tool. Then turn on FastMCP's own [Host and Origin check](https://gofastmcp.com/deployment/http), which is off by default for `http_app()`:
+
+```python
+raw_mcp_application = mcp.http_app(
+    path="/",
+    host_origin_protection=True,
+    allowed_hosts=["example.com"],
+)
+```
+
+Use the hostname your clients connect to. With this setting, a request for another hostname got a 421 response in our test, a request with a foreign `Origin` header got a 403, and requests to `127.0.0.1` still worked. Without it, all of them were accepted. If a browser app on another site calls your endpoint directly, list that site in `allowed_origins`.
 
 ## Step 7: Run it locally
 
@@ -406,7 +418,7 @@ Endpoint: http://127.0.0.1:8000/mcp/
 Header: Authorization: Bearer YOUR_MCP_API_KEY
 ```
 
-Use a client that supports a custom bearer header; this example does not implement an OAuth authorization flow. Point it directly at `/mcp/` to avoid relying on redirect handling.
+The client has to support a custom bearer header, because this example does not implement OAuth. Step 8 has the settings for Claude Code, Claude, Cursor and Codex. Point the client directly at `/mcp/` so it does not depend on the redirect.
 
 A successful `get_user_info` call should return JSON for the user who owns the API key. If the key is missing or wrong, the tool should return an authentication error.
 
@@ -441,6 +453,110 @@ Then try a wrong key, revoke a test key, and disable a test user. Each tool call
 
 If you see `SynchronousOnlyOperation`, check that all ORM work remains inside `load_user_info`. If startup reports that the task group is not initialized, check the lifespan wiring in Step 6. A 404 can mean the request reached Django's WSGI process rather than the combined ASGI application.
 
+
+## Step 8: Connect Claude Code, Claude, Cursor or Codex
+
+Replace `https://example.com/mcp/` with your own address. For a local test, use `http://127.0.0.1:8000/mcp/` in a client that runs on your computer, such as Claude Code. The Claude apps cannot reach it. Keep the key in an environment variable so it does not end up in a file you commit:
+
+```bash
+export MY_DJANGO_MCP_KEY="mcp_..."
+```
+
+### Claude Code
+
+Save this as `.mcp.json` in the project where you run Claude Code:
+
+```json
+{
+  "mcpServers": {
+    "my-django-app": {
+      "type": "http",
+      "url": "https://example.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${MY_DJANGO_MCP_KEY}"
+      }
+    }
+  }
+}
+```
+
+Keep the `"type": "http"` line. According to the [Claude Code MCP docs](https://code.claude.com/docs/en/mcp), an entry with a `url` and no `type` is skipped as a configuration error.
+
+Then ask for something that needs the tool, such as "Call get_user_info from my-django-app". We did this with the same server entry and a local address in Claude Code 2.1.337: the right key returned its owner's account, and a wrong key returned "Missing, invalid or disabled MCP API key."
+
+**"Connected" does not mean the key works.** `claude mcp list` showed `✔ Connected` for our server with a wrong key too. The server accepts the connection, and the key is only read when a tool runs. Make a real tool call before you trust the setup, or reject bad keys earlier as shown below.
+
+### Claude on the web, desktop and mobile
+
+Add your server as a custom connector: open the connectors page, choose **Add custom connector**, enter `https://example.com/mcp/`, set the sign-in method to **API key**, paste the key and send it as `Authorization: Bearer`. These steps come from [Claude's connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). We have not tested them against this server.
+
+Two limits from the same guide matter here:
+
+* Claude connects from Anthropic's servers, even when you use the desktop app. A server on `127.0.0.1` or behind a VPN will not connect without extra setup, and the address must use HTTPS on port 443.
+* On a Team or Enterprise plan, a connector with an API key gives everyone who uses it that key's access. With this guide's design, they would all see the key owner's account.
+
+### Cursor
+
+Save this as `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "my-django-app": {
+      "url": "https://example.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${env:MY_DJANGO_MCP_KEY}"
+      }
+    }
+  }
+}
+```
+
+Cursor writes the variable as `${env:NAME}`, not `${NAME}`. The format comes from [its MCP docs](https://cursor.com/docs/mcp), which now call the product Grok Build but still use the `.cursor` folder. We have not run it in Cursor.
+
+### Codex
+
+```bash
+codex mcp add my-django-app --url https://example.com/mcp/ \
+  --bearer-token-env-var MY_DJANGO_MCP_KEY
+```
+
+Pass the variable's name, not the key. Codex CLI 0.177.3 saved the server and listed it with bearer token authentication. We did not make a tool call from Codex.
+
+### Reject a bad key before any tool runs
+
+So far, anyone who finds the address can connect and list your tools without a key. They cannot read account data, but they can see tool names and descriptions. To close that, let FastMCP check the key on every request. Create `account_mcp/verifier.py`:
+
+```python
+from asgiref.sync import sync_to_async
+from fastmcp.server.auth import AccessToken, TokenVerifier
+from starlette.datastructures import Headers
+
+from account_mcp.auth import authenticate_mcp_headers
+
+
+class MCPKeyVerifier(TokenVerifier):
+    async def verify_token(self, token: str) -> AccessToken | None:
+        headers = Headers({"authorization": f"Bearer {token}"})
+        user = await sync_to_async(authenticate_mcp_headers, thread_sensitive=True)(headers)
+        if user is None:
+            return None
+        return AccessToken(token=token, client_id=str(user.pk), scopes=[])
+```
+
+In `account_mcp/server.py`, import it and pass it to the server:
+
+```python
+from account_mcp.verifier import MCPKeyVerifier
+
+mcp = FastMCP(
+    name="My Django App",
+    auth=MCPKeyVerifier(),
+    instructions="Use this server to read the authenticated user's account.",
+)
+```
+
+A missing, wrong, revoked or disabled-account key now gets a 401 response before it reaches a tool, and Claude Code no longer reports that server as connected. Leave the check inside `get_user_info` in place: the tool still needs to know which user is calling. The cost is one more key lookup per request.
 
 ## If your deployment uses WSGI
 
@@ -490,6 +606,8 @@ If you later run multiple web workers or multiple app instances, make the MCP ap
 raw_mcp_application = mcp.http_app(path="/", stateless_http=True)
 ```
 
+If you turned on the Host and Origin check in Step 6, keep those arguments in the same call.
+
 That avoids tying an MCP session to one in-memory worker.
 
 ## Keep the MCP path intact behind Nginx
@@ -524,7 +642,7 @@ There is **no URI after the port** in `proxy_pass`. In particular, do not copy a
 
 Change the URL in `check_mcp.py` to `http://127.0.0.1:8080/mcp/` and run the real tool call again. Repeat the missing, wrong, revoked and disabled-account checks through the proxy, not just against port 8000. A normal Django page should still work through port 8080 too.
 
-Built with Django checked this routing in October 2026 with Python 3.13.15, Django 5.2.18 and FastMCP 2.14.7; the December 2026 FastMCP 4.2.7 re-test called Uvicorn directly and did not repeat the Nginx setup. In the October check, both test accounts received only their own data, rejected keys returned no account fields, and repeated tool calls worked with two workers. Removing the mount prefix reproduced a 404. These are functional checks, not a load test or a claim that every MCP session feature works across workers.
+Built with Django checked this routing in October 2026 with Python 3.13.15, Django 5.2.18 and FastMCP 2.14.7; the December 2026 tests called Uvicorn directly and did not repeat the Nginx setup. In the October check, both test accounts received only their own data, rejected keys returned no account fields, and repeated tool calls worked with two workers. Removing the mount prefix reproduced a 404. These are functional checks, not a load test or a claim that every MCP session feature works across workers.
 
 The header settings assume **one local proxy**. Nginx replaces incoming forwarded headers, and Uvicorn trusts only connections from `127.0.0.1`. Do not replace that allowlist with `*`; a container network or an additional load balancer needs its own explicit trust configuration.
 
