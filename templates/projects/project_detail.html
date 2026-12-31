@@ -159,6 +159,19 @@
         </article>
       {% endif %}
 
+      {% if example_packages %}
+        <article class="bw-surface p-5 sm:p-7 lg:mx-auto lg:w-full lg:max-w-4xl">
+          <h2 class="text-2xl font-black text-[var(--bw-ink)]">Django packages {{ django_example.name }} uses</h2>
+          <p class="mt-3 leading-7 bw-muted">{{ django_example.name }} listed {{ example_packages|length }} Django packages on {{ examples_checked_on|date:"F j, Y" }}, in {% for path, source_url in dependency_files %}{% if not forloop.first %}{% if forloop.last %} and {% else %}, {% endif %}{% endif %}<a class="break-words font-bold underline" href="{{ source_url }}">{{ path }}</a>{% endfor %}. The linked ones are used by at least three of the 24 projects we checked.</p>
+          <ul class="mt-4 flex flex-wrap gap-2 text-sm">
+            {% for name, has_entry in example_packages %}
+              <li class="max-w-full break-words rounded-md border border-[var(--bw-border)] px-3 py-1">{% if has_entry %}<a class="font-bold underline" href="{% url 'django_packages' %}#{{ name }}" data-analytics-event="cta clicked" data-analytics-cta="open django package" data-analytics-location="project detail" data-analytics-project-slug="{{ object.slug }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+          <a class="bw-text-link mt-4 inline-block" href="{% url 'django_packages' %}" data-analytics-event="cta clicked" data-analytics-cta="browse django packages" data-analytics-location="project detail" data-analytics-project-slug="{{ object.slug }}">See the most used Django packages</a>
+        </article>
+      {% endif %}
+
       {% if object.content_summary or object.target_audience or object.key_features or object.pain_points or object.usage_instructions or object.additional_info %}
         <article class="bw-surface p-5 sm:p-7 lg:mx-auto lg:w-full lg:max-w-4xl">
           <h2 class="text-2xl font-black text-[var(--bw-ink)]">What to notice</h2>

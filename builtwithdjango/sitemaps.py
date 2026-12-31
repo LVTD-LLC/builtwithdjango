@@ -9,7 +9,8 @@ from developers.models import Developer
 from jobs.models import Job
 from makers.models import Maker
 from podcast.models import Episode
-from projects.django_examples import CHECKED_ON, example_for
+from projects.django_examples import example_for
+from projects.django_packages import CHECKED_ON as PACKAGES_CHECKED_ON
 from projects.models import Project
 from projects.reading_paths import reading_path_for
 
@@ -27,7 +28,8 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "blog": date(2026, 12, 25),
             "generate_django_secret_page": date(2026, 12, 17),
             "django_password_hash": date(2026, 12, 25),
-            "projects": date(2026, 12, 22),
+            "projects": date(2026, 12, 31),
+            "django_packages": PACKAGES_CHECKED_ON,
             "developers": date(2026, 12, 28),
             "jobs": date(2026, 12, 26),
             "format_html_view": date(2026, 11, 6),
@@ -45,6 +47,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "support",
             "advertize",
             "projects",
+            "django_packages",
             "makers",
             "developers",
             "podcast_episodes",
@@ -97,7 +100,7 @@ class ProjectSitemap(GenericSitemap):
         if path := reading_path_for(obj):
             modified = max(modified, datetime.combine(path["modified"], time.min, tzinfo=modified.tzinfo))
         if example_for(obj):
-            modified = max(modified, datetime.combine(CHECKED_ON, time.min, tzinfo=modified.tzinfo))
+            modified = max(modified, datetime.combine(PACKAGES_CHECKED_ON, time.min, tzinfo=modified.tzinfo))
         if guides := posts_featuring_project(obj.slug):
             added = max(max(guide.created for guide in guides), GUIDE_LINKS_SINCE.replace(tzinfo=modified.tzinfo))
             modified = max(modified, added)

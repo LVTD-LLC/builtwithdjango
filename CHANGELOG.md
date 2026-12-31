@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31
+
+- Add a page at `/projects/packages/` listing the Django packages that 24 open-source projects use most, read from their own dependency files: what each package does, which projects use it and when it was last released. The 24 project pages now list every Django package the project depends on, with links to the files. The project directory, sitemap and `/llms.txt` link to the new page.
+
 ## 2026-12-30
 
 - Show verified 30-day traffic and confirmed newsletter subscribers on the advertising page. Add search, workplace, country and employment filters, sorting and a clearer application panel to Django jobs.

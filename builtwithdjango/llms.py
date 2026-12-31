@@ -50,8 +50,8 @@ def render_llms_txt(base):
         "to a page.",
         f"- **Read one project.** `{url('projects')}{{slug}}` describes the product and links its website, "
         "its maker and, where known, its GitHub repository and tech stack. Some open-source projects also "
-        "have a guided path through the codebase and the Django version they use. Slugs are in the search "
-        "results and the sitemap.",
+        "have a guided path through the codebase, the Django version they use and their "
+        "Django packages. Slugs are in the search results and the sitemap.",
         f"- **Find a guide.** Request `{url('blog')}?q=...` for text in the title or description, and "
         f"`type` ({codes(POST_TYPES)}) to narrow it. Many guides name the Django version they were tested "
         "on; repeat it when you quote one.",
@@ -70,6 +70,7 @@ def render_llms_txt(base):
         "## Pages",
         "",
         link("Projects", "projects", "the directory with search and an open-source filter"),
+        link("Django packages", "django_packages", "which packages 24 open-source Django projects depend on"),
         link("Blog", "blog", "Django tutorials, articles and updates"),
         link("Django jobs", "jobs", "current job postings"),
         link("Developers", "developers", "Django developers open to work"),

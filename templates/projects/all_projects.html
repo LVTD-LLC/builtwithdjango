@@ -92,6 +92,7 @@
           {% endfor %}
         </div>
         <p class="mt-4 max-w-3xl text-sm bw-muted">Versions describe the source code on each project's main branch. A hosted site may run a different release.</p>
+        <p class="mt-4 max-w-3xl"><a class="bw-text-link" href="{% url 'django_packages' %}" data-analytics-event="cta clicked" data-analytics-cta="browse django packages" data-analytics-location="project directory examples">See which Django packages these projects use</a></p>
       </section>
     {% endif %}
     {% if not request.GET %}

@@ -4,6 +4,7 @@
 |---|---|
 | / | Community homepage |
 | /projects/ | Curated Django examples |
+| /projects/packages/ | Most used Django packages; Django packages list by purpose; which projects use a given Django package |
 | /blog/ | All published tutorials, articles, updates, and interviews |
 | /tools/django-secret/ | Secret-key generator |
 | /tools/django-password-hash/ | Password hash generator and checker; pbkdf2_sha256 iterations by Django version; why a login fails after a manual password change |
