@@ -166,7 +166,8 @@ class SeoSitemapTests(TestCase):
         self.assertEqual(entries["https://builtwithdjango.com/tools/format-html/"], "2026-11-06")
         self.assertEqual(entries["https://builtwithdjango.com/tools/django-password-hash/"], "2026-12-25")
         self.assertEqual(entries["https://builtwithdjango.com/"], "2026-12-25")
-        self.assertEqual(entries["https://builtwithdjango.com/projects/"], "2026-12-22")
+        self.assertEqual(entries["https://builtwithdjango.com/projects/"], "2026-12-31")
+        self.assertEqual(entries["https://builtwithdjango.com/projects/packages/"], "2026-12-31")
 
     def test_sitemap_excludes_submission_form_without_changing_login_redirect(self):
         Site.objects.update_or_create(pk=1, defaults={"domain": "builtwithdjango.com", "name": "Built with Django"})

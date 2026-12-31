@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.templatetags.static import static
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, TemplateView, UpdateView
 from django_filters.views import FilterView
 from django_q.tasks import async_task
 
@@ -20,9 +20,18 @@ from .models import Project, ProjectTitleAlias
 from .querysets import with_like_metadata
 from blog.content import posts_featuring_project
 
+from . import django_packages
 from .django_examples import CHECKED_ON, EXAMPLES, example_for, listed_example_groups
 from .reading_paths import reading_path_for
 from .tasks import notify_of_new_project
+
+
+def listed_example_slugs():
+    return set(
+        Project.objects.filter(slug__in=EXAMPLES, published=True, active=True, might_be_spam=False).values_list(
+            "slug", flat=True
+        )
+    )
 
 
 class ProjectListView(FilterView):
@@ -59,13 +68,7 @@ class ProjectListView(FilterView):
         query_params = self.request.GET.copy()
         query_params.pop("page", None)
         if not self.request.GET:
-            context["example_groups"] = listed_example_groups(
-                set(
-                    Project.objects.filter(
-                        slug__in=EXAMPLES, published=True, active=True, might_be_spam=False
-                    ).values_list("slug", flat=True)
-                )
-            )
+            context["example_groups"] = listed_example_groups(listed_example_slugs())
             context["examples_checked_on"] = CHECKED_ON
 
         if query_params:
@@ -79,6 +82,23 @@ class ProjectListView(FilterView):
                 page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=2)
             )
 
+        return context
+
+
+class DjangoPackagesView(TemplateView):
+    template_name = "projects/django_packages.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["newsletter_form"] = NewsletterSignupForm
+        context["package_groups"] = django_packages.PACKAGE_GROUPS
+        context["most_used"] = django_packages.most_used()
+        context["package_count"] = len(django_packages.PACKAGES)
+        context["minimum_projects"] = django_packages.MINIMUM_PROJECTS
+        context["packages_checked_on"] = django_packages.CHECKED_ON
+        context["examples_checked_on"] = CHECKED_ON
+        context["project_count"] = len(EXAMPLES)
+        context["listed_slugs"] = listed_example_slugs()
         return context
 
 
@@ -140,7 +160,11 @@ class ProjectDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["newsletter_form"] = NewsletterSignupForm
         context["source_reading_path"] = reading_path_for(self.object)
-        context["django_example"] = example_for(self.object)
+        example = example_for(self.object)
+        context["django_example"] = example
+        if example:
+            context["example_packages"] = django_packages.packages_for(example)
+            context["dependency_files"] = django_packages.dependency_file_urls(example)
         context["examples_checked_on"] = CHECKED_ON
         context["featuring_guides"] = posts_featuring_project(self.object.slug)
         context["project_screenshot_url"] = self.request.build_absolute_uri(static("vendors/images/logo.png"))

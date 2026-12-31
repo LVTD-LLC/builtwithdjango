@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block meta %}
+    {% include "components/seo_meta.html" with title="Most Used Django Packages in 24 Open-Source Projects" description="See which Django packages Sentry, NetBox, Zulip, Paperless-ngx and 20 more open-source projects depend on, what each one does, who uses it and when it was last released." canonical_path="/projects/packages/" twitter_card="summary" image_alt="Built with Django logo" %}
+{% endblock meta %}
+
+{% block content %}
+<section class="bw-page-hero pb-10">
+  <div class="bw-container">
+    <a href="{% url 'projects' %}" class="inline-flex items-center gap-2 text-sm font-black text-[var(--bw-primary-dark)]">
+      <i class="las la-arrow-left" aria-hidden="true"></i>
+      All projects
+    </a>
+    <h1 class="bw-heading-lg mt-6">Django packages used by real projects</h1>
+    <p class="bw-lede mt-5 max-w-3xl">We read the dependency files of {{ project_count }} well-known open-source Django projects, including Sentry, NetBox, Zulip and Paperless-ngx. These are the {{ package_count }} packages that at least {{ minimum_projects }} of them use.</p>
+  </div>
+</section>
+
+<section class="pb-16">
+  <div class="bw-container">
+    <h2 id="most-used" class="scroll-mt-28 text-2xl font-black">The 10 most used packages</h2>
+    <ol class="mt-5 grid max-w-3xl gap-2">
+      {% for package in most_used %}
+        <li class="bw-surface flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+          <a class="bw-text-link min-w-0 break-words" href="#{{ package.name }}">{{ package.name }}</a>
+          <span class="text-sm bw-muted">{{ package.projects|length }} of {{ project_count }} projects</span>
+        </li>
+      {% endfor %}
+    </ol>
+
+    <h2 id="what-stands-out" class="mt-12 scroll-mt-28 text-2xl font-black">What stands out</h2>
+    <ul class="mt-4 max-w-3xl list-disc space-y-3 pl-6 bw-muted">
+      <li><strong>Most of these projects have an API.</strong> The top of the list is Django REST Framework and packages that work with it. None of the {{ project_count }} projects depends on Django Ninja. <a class="font-bold underline" href="/blog/django-api-frameworks" data-analytics-event="cta clicked" data-analytics-cta="read django guides" data-analytics-location="django packages">See how each project builds its API</a>.</li>
+      <li><strong>Some projects need very few Django packages.</strong> Sentry lists 5 and Healthchecks lists 3. GeoNode lists the most, with 40.</li>
+      <li><strong>Two packages have had no release since 2020:</strong> <a class="font-bold underline" href="#dj-pagination">dj-pagination</a> and <a class="font-bold underline" href="#django-crum">django-crum</a>. Three projects still use each one, but check that they work with your Django version before you add them.</li>
+      <li><strong>Celery isn't in the list because it isn't a Django package.</strong> It works with any Python code, and 14 of the projects use it. <a class="font-bold underline" href="/blog/django-task-queues" data-analytics-event="cta clicked" data-analytics-cta="read django guides" data-analytics-location="django packages">Compare the task queues they run</a>.</li>
+    </ul>
+
+    <h2 id="by-purpose" class="mt-12 scroll-mt-28 text-2xl font-black">Django packages by purpose</h2>
+    <p class="mt-3 max-w-3xl bw-muted">Open a project to see every Django package it lists.</p>
+    {% for group, packages in package_groups %}
+      <h3 class="mt-8 text-xl font-black">{{ group }}</h3>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        {% for package in packages %}
+          <article id="{{ package.name }}" class="bw-surface min-w-0 scroll-mt-28 p-5">
+            <h4 class="break-words text-lg font-black"><a class="bw-text-link" href="{{ package.pypi_url }}">{{ package.name }}</a></h4>
+            <p class="mt-2 leading-7">{{ package.summary }}</p>
+            <p class="mt-3 text-sm leading-6 bw-muted">Used by {{ package.projects|length }} of {{ project_count }}: {% for example in package.projects %}{% if example.slug in listed_slugs %}<a class="underline" href="{% url 'project' example.slug %}" data-analytics-event="cta clicked" data-analytics-cta="open django example" data-analytics-location="django packages" data-analytics-project-slug="{{ example.slug }}">{{ example.name }}</a>{% else %}{{ example.name }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+            <p class="mt-2 text-sm bw-muted">Latest release: {{ package.released|date:"F Y" }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <h2 id="how-we-counted" class="mt-12 scroll-mt-28 text-2xl font-black">How we counted</h2>
+    <div class="mt-4 max-w-3xl space-y-4 leading-7 bw-muted">
+      <p>The {{ project_count }} projects are our <a class="font-bold underline" href="{% url 'projects' %}#django-website-examples">examples of websites and apps built with Django</a>. We picked them because they're well known and publish their code, so this isn't a survey of all Django sites.</p>
+      <p>We counted packages that a project lists itself, in the version of its code from {{ examples_checked_on|date:"F j, Y" }}. Packages installed only because another package needs them don't count, and neither do separate development, test and optional lists. Some projects keep development tools such as django-debug-toolbar in their main list, so those do appear.</p>
+      <p>A listed package may be used in only one part of a project, or only when a setting turns it on. Release dates come from PyPI on {{ packages_checked_on|date:"F j, Y" }}.</p>
+    </div>
+  </div>
+</section>
+{% endblock content %}

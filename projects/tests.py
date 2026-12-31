@@ -325,13 +325,46 @@ class ProjectOwnershipTests(TestCase):
         # Published guides that link to the project also move lastmod; that has its own test below.
         with patch("builtwithdjango.sitemaps.posts_featuring_project", return_value=[]):
             self.assertEqual(
-                sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 22, tzinfo=dt_timezone.utc)
+                sitemaps["projects"].lastmod(self.project), datetime(2026, 12, 31, tzinfo=dt_timezone.utc)
             )
 
             self.project.might_be_spam = True
             self.project.save()
             self.assertNotContains(self.client.get(reverse("projects")), "django-website-examples")
             self.assertEqual(sitemaps["projects"].lastmod(self.project), self.project.updated_date)
+
+    def test_packages_page_matches_the_recorded_dependencies(self):
+        from projects import django_packages
+        from projects.django_examples import EXAMPLES
+
+        self.assertEqual(set(django_packages.PROJECT_PACKAGES), set(EXAMPLES))
+        self.assertEqual(set(django_packages.DEPENDENCY_FILES), set(EXAMPLES))
+        recorded = [name for names in django_packages.PROJECT_PACKAGES.values() for name in names]
+        shared = {name for name in recorded if recorded.count(name) >= django_packages.MINIMUM_PROJECTS}
+        self.assertEqual(shared, django_packages.PACKAGE_NAMES)
+        # Numbers written out in the page copy.
+        sizes = {slug: len(names) for slug, names in django_packages.PROJECT_PACKAGES.items()}
+        self.assertEqual((sizes["sentry"], sizes["healthchecks"]), (5, 3))
+        self.assertEqual(max(sizes, key=sizes.get), "geonode")
+        self.assertEqual(sizes["geonode"], 40)
+        self.assertNotIn("django-ninja", recorded)
+
+        self.project.slug = "zulip"
+        self.project.save()
+        page = self.client.get(reverse("django_packages"))
+        self.assertContains(page, 'id="djangorestframework"')
+        self.assertContains(page, 'href="/projects/zulip"')
+        self.assertNotContains(page, 'href="/projects/netbox"')
+        self.assertContains(self.client.get(reverse("projects")), 'href="/projects/packages/"')
+
+        detail = self.client.get(reverse("project", kwargs={"slug": "zulip"}))
+        self.assertContains(detail, "Django packages Zulip uses")
+        self.assertContains(detail, 'href="/projects/packages/#django-auth-ldap"')
+        self.project.slug = "not-an-example"
+        self.project.save()
+        self.assertNotContains(
+            self.client.get(reverse("project", kwargs={"slug": "not-an-example"})), "/projects/packages/"
+        )
 
     def test_project_page_links_published_guides_that_feature_it(self):
         from datetime import datetime, timezone as dt_timezone
