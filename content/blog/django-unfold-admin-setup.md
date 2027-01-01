@@ -1,7 +1,7 @@
 ---
 id: 162
 created: '2026-12-18T09:00:00+00:00'
-modified: '2026-12-18T09:00:00+00:00'
+modified: '2027-01-01T09:30:00+00:00'
 title: 'Django Unfold Admin Setup: Install It Without the Empty Admin'
 slug: django-unfold-admin-setup
 status: PB
@@ -76,7 +76,7 @@ class OrderAdmin(ModelAdmin):
     inlines = [OrderLineInline]
 ```
 
-`unfold.admin` also has `StackedInline` if you use stacked inlines. Do it one model at a time. Each converted admin is a normal `ModelAdmin` subclass, so existing options like `list_display`, `search_fields` and `readonly_fields` carry over.
+`unfold.admin` also has `StackedInline` if you use stacked inlines. Do it one model at a time. Each converted admin is a normal `ModelAdmin` subclass, so existing options like `list_display`, `search_fields` and `readonly_fields` carry over. If one of those columns returns a link or a badge, build it with [`format_html()`](https://builtwithdjango.com/blog/django-format-html); calls without arguments raise an error on Django 6.
 
 ## Re-register User and Group
 

@@ -32,7 +32,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "django_packages": PACKAGES_CHECKED_ON,
             "developers": date(2026, 12, 28),
             "jobs": date(2026, 12, 26),
-            "format_html_view": date(2026, 11, 6),
+            "format_html_view": date(2027, 1, 1),
         }.get(item)
 
     def items(self):

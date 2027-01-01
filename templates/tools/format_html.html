@@ -16,7 +16,8 @@
     </p>
     <p class="mx-auto mt-3 max-w-2xl text-center text-sm bw-muted">
       Looking for Python's <code>django.utils.html.format_html()</code>?
-      <a href="#python-format-html" class="underline">That builds HTML fragments; this tool indents template source.</a>
+      That builds HTML fragments; this tool indents template source.
+      <a href="{% url 'post' 'django-format-html' %}" class="underline">Read the format_html() guide.</a>
     </p>
     <p data-html-formatter-target="status" class="mx-auto mt-3 max-w-2xl text-center text-sm bw-muted" role="status" aria-live="polite">
       Paste a Django template or load the example, select Format HTML, then copy the result.
@@ -99,9 +100,8 @@
     <h2 id="python-format-html" class="scroll-mt-28">Is this Django's Python format_html() function?</h2>
     <p>No. <code>django.utils.html.format_html()</code> builds small HTML fragments in Python;
       it does not indent or reformat a template. This tool uses djLint to format template source.</p>
-    <p>For a Python-generated fragment, follow
-      <a href="https://docs.djangoproject.com/en/5.2/ref/utils/#django.utils.html.format_html">Django's format_html() documentation</a>.
-      This example was checked with Django 5.2.14:</p>
+    <p>For links in the admin, lists, and the "args or kwargs must be provided" error on Django 6, read our
+      <a href="{% url 'post' 'django-format-html' %}">guide to format_html()</a>. A short example:</p>
     <pre class="overflow-x-auto"><code>from django.utils.html import format_html
 
 name = "&lt;em&gt;Ada &amp; Co&lt;/em&gt;"
