@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+
+- Publish a guide to Django's `format_html()`: how to fix "args or kwargs must be provided" on Django 6, a script that finds the calls to change, links in the admin and in messages, lists with `format_html_join()`, and what escaping doesn't protect. It includes what the script found in 24 open-source projects. Link it from the template formatter, which people looking for the Python function were landing on, and from the Unfold guide.
+
 ## 2026-12-31
 
 - Add a page at `/projects/packages/` listing the Django packages that 24 open-source projects use most, read from their own dependency files: what each package does, which projects use it and when it was last released. The 24 project pages now list every Django package the project depends on, with links to the files. The project directory, sitemap and `/llms.txt` link to the new page.
