@@ -1,7 +1,7 @@
 ---
 id: 2
 created: '2022-01-27 19:00:02.487000+00:00'
-modified: '2026-12-11T09:30:00+00:00'
+modified: '2027-01-01T12:30:00+00:00'
 title: 'How to Start a Django Project: Step-by-Step Setup with Poetry'
 slug: basic-django-setup
 status: PB
@@ -257,7 +257,7 @@ poetry run python manage.py runserver
 
 Open `http://127.0.0.1:8000/`. You should see **Hello, Django!**, not Django's initial welcome screen. Stop the server with Ctrl+C. If port 8000 is already in use, choose another port, for example `poetry run python manage.py runserver 8001`, and open that port instead. Do not stop another project's server to free it.
 
-An unapplied-migrations warning is expected if you have deferred database setup for a custom user. The homepage test can still pass; admin and other database-backed features need their migrations before use. Django's development server is for local work, not production hosting.
+An unapplied-migrations warning is expected if you have deferred database setup for a custom user. The homepage test can still pass; admin and other database-backed features need their migrations before use. Django's development server is for local work, not production hosting. When you deploy, [choose between Gunicorn and Uvicorn](https://builtwithdjango.com/blog/django-gunicorn-vs-uvicorn).
 
 ### If a step fails
 
