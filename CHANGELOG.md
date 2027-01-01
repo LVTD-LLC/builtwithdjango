@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+- Publish a guide to choosing Gunicorn or Uvicorn for Django, tested on Django 5.2.20 and 6.1.4: what happens with many slow requests, why ASGI can use up database connections and how a pool fixes it, why streaming breaks after a switch, and what Gunicorn's timeout doesn't stop. It lists the server each of 24 open-source projects starts: 19 use WSGI and 5 use ASGI. Link it from the project setup and task queue guides.
+
 - Publish a guide to Django's `format_html()`: how to fix "args or kwargs must be provided" on Django 6, a script that finds the calls to change, links in the admin and in messages, lists with `format_html_join()`, and what escaping doesn't protect. It includes what the script found in 24 open-source projects. Link it from the template formatter, which people looking for the Python function were landing on, and from the Unfold guide.
 
 ## 2026-12-31

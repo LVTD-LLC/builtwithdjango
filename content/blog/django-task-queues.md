@@ -1,7 +1,7 @@
 ---
 id: 166
 created: '2026-12-25T12:00:00+00:00'
-modified: '2026-12-27T09:00:00+00:00'
+modified: '2027-01-01T12:30:00+00:00'
 title: 'Django Task Queues: What 24 Open-Source Projects Use'
 slug: django-task-queues
 status: PB
@@ -180,6 +180,8 @@ The two RQ projects show why you might want more than one queue. NetBox has thre
 CVAT has nine, by type of work, and [each has its own time limit](https://github.com/cvat-ai/cvat/blob/598eb424c4638e27df158ab4099b51449865c169/cvat/settings/base.py#L367-L412). A webhook gets 25 seconds. An automatic annotation job gets 24 hours. In its [Docker setup](https://github.com/cvat-ai/cvat/blob/598eb424c4638e27df158ab4099b51449865c169/docker-compose.yml#L136-L249), most queues also have their own worker, so one long annotation job can't hold up every webhook.
 
 You can do the same with Celery. Start with two queues, one for quick jobs and one for slow ones.
+
+Don't count on your web server to limit slow requests either. We tested [what Gunicorn's timeout stops and what it doesn't](https://builtwithdjango.com/blog/django-gunicorn-vs-uvicorn#gunicorns-timeout-may-not-do-what-you-think).
 
 ## Why nobody here uses Django Tasks yet
 
