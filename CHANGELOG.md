@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+
+- Extend the Django environment variables guide: a database URL and host list, `.env` mistakes that load a wrong value without an error, why django-environ misreads a secret that starts with `$`, a tested comparison with python-dotenv and python-decouple, and which settings package each of 24 open-source projects uses (15 use none of the five we looked for). The secret key generator page now warns about keys that start with `$` and links to the explanation.
+
 ## 2027-01-01
 
 - Publish a guide to choosing Gunicorn or Uvicorn for Django, tested on Django 5.2.20 and 6.1.4: what happens with many slow requests, why ASGI can use up database connections and how a pool fixes it, why streaming breaks after a switch, and what Gunicorn's timeout doesn't stop. It lists the server each of 24 open-source projects starts: 19 use WSGI and 5 use ASGI. Link it from the project setup and task queue guides.
